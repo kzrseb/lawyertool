@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Contrôle des charges – {{ d.reference }}</title>
+<style>
+  :root { --encre:#1d2330; --gris:#5b6475; --ligne:#e3e6ec; --rouge:#b3261e; --orange:#a15c00; --bleu:#1f4e9c; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--encre); max-width: 960px; margin: 32px auto; padding: 0 20px; line-height: 1.45; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .sous { color: var(--gris); margin-top: 0; }
+  .alerte { background:#fff7e6; border:1px solid #f0d9a8; padding:10px 14px; border-radius:6px; font-size:14px; }
+  .tuiles { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin: 24px 0; }
+  .tuile { border:1px solid var(--ligne); border-radius:8px; padding:14px; }
+  .tuile .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tuile .l { color: var(--gris); font-size: 13px; }
+  .non_du .v { color: var(--rouge); } .non_justifie .v { color: var(--orange); } .ambigu .v { color: var(--bleu); }
+  h2 { font-size: 18px; border-bottom: 1px solid var(--ligne); padding-bottom: 6px; margin-top: 32px; }
+  .anom { border:1px solid var(--ligne); border-left: 4px solid var(--gris); border-radius:6px; padding:10px 14px; margin: 10px 0; }
+  .anom.non_du { border-left-color: var(--rouge); } .anom.non_justifie { border-left-color: var(--orange); } .anom.ambigu { border-left-color: var(--bleu); }
+  .anom .tete { display:flex; justify-content:space-between; gap: 12px; font-weight:600; }
+  .anom .m { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .anom .meta { color: var(--gris); font-size: 13px; }
+  .anom .fond { font-size: 13px; margin-top: 4px; }
+  .prescrit { opacity: .55; }
+  .badge { font-size: 11px; border:1px solid var(--ligne); border-radius: 10px; padding: 1px 7px; color: var(--gris); font-weight: 400; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border-bottom: 1px solid var(--ligne); padding: 6px 8px; text-align: left; }
+  td.n { text-align:right; font-variant-numeric: tabular-nums; }
+  footer { color: var(--gris); font-size: 12px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<h1>Contrôle des charges – {{ d.reference }}</h1>
+<p class="sous">Point de vue : {{ "locataire" if d.partie.value == "locataire" else "bailleur" }} · Analyse du {{ d.date_analyse.strftime("%d/%m/%Y") }} · {{ d.decomptes|length }} exercice(s) analysé(s)</p>
+
+<p class="alerte">Rapport généré automatiquement. Les règles appliquées sont en cours de validation juridique : chaque point doit être vérifié par un avocat avant toute réclamation.</p>
+
+<div class="tuiles">
+  <div class="tuile non_du"><div class="v">{{ eur(t.non_du) }}</div><div class="l">{{ "Non dû · récupérable" if d.partie.value == "locataire" else "Non dû · risque de restitution" }}</div></div>
+  <div class="tuile non_justifie"><div class="v">{{ eur(t.non_justifie) }}</div><div class="l">Non justifié · à contester</div></div>
+  <div class="tuile ambigu"><div class="v">{{ eur(t.ambigu) }}</div><div class="l">Ambigu · à examiner</div></div>
+</div>
+
+{% for type, titre in [("non_du", "Charges non dues"), ("non_justifie", "Charges non justifiées"), ("ambigu", "Points ambigus")] %}
+{% set liste = anomalies | selectattr("type.value", "equalto", type) | list %}
+{% if liste %}
+<h2>{{ titre }} ({{ liste|length }})</h2>
+{% for a in liste %}
+<div class="anom {{ type }} {{ 'prescrit' if a.prescrit }}">
+  <div class="tete"><span>{{ a.titre }}{% if a.poste %} — {{ a.poste }}{% endif %} <span class="badge">{{ a.regle_id }}</span>{% if a.prescrit %} <span class="badge">prescrit</span>{% endif %}</span>
+  <span class="m">{{ eur(a.montant) if a.montant else "" }}</span></div>
+  <div class="meta">{% if a.annee %}Exercice {{ a.annee }}{% endif %}{% if a.source %} · {{ a.source.document }}{% if a.source.page %}, p. {{ a.source.page }}{% endif %}{% endif %}</div>
+  <div>{{ a.explication }}</div>
+  <div class="fond"><b>Fondement :</b> {{ a.fondement }}</div>
+</div>
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% if not anomalies %}<p>Aucune anomalie détectée.</p>{% endif %}
+
+<h2>Données lues</h2>
+<table>
+  <tr><th>Bail signé le</th><td>{{ d.bail.date_signature.strftime("%d/%m/%Y") }}{% if d.bail.date_dernier_renouvellement %} (renouvelé le {{ d.bail.date_dernier_renouvellement.strftime("%d/%m/%Y") }}){% endif %}</td></tr>
+  <tr><th>Surfaces</th><td>{{ d.bail.surface_lot_m2 or "?" }} m² sur {{ d.bail.surface_totale_immeuble_m2 or "?" }} m²</td></tr>
+  <tr><th>Clé de répartition</th><td>{{ d.bail.cle_repartition.value }}</td></tr>
+  <tr><th>Inventaire</th><td>{{ d.bail.inventaire | map("libelle") | join(", ") or "aucun" }}</td></tr>
+</table>
+<br>
+<table>
+  <tr><th>Exercice</th><th>Envoyé le</th><th class="n">Quote-parts</th><th class="n">Provisions</th><th class="n">Solde annoncé</th></tr>
+  {% for x in d.decomptes %}
+  <tr><td>{{ x.annee }}</td><td>{{ x.date_envoi.strftime("%d/%m/%Y") if x.date_envoi else "?" }}</td><td class="n">{{ eur(x.total_quote_parts) }}</td><td class="n">{{ eur(x.provisions_versees or 0) }}</td><td class="n">{{ eur(x.solde_annonce or 0) }}</td></tr>
+  {% endfor %}
+</table>
+
+<footer>lawyertool {{ version }} · règles : lawyertool/regles.yaml</footer>
+</body>
+</html>

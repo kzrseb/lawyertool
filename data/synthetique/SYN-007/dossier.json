@@ -1,0 +1,283 @@
+{
+  "reference": "SYN-007",
+  "partie": "locataire",
+  "date_analyse": "2026-11-15",
+  "bail": {
+    "date_signature": "2020-07-27",
+    "date_dernier_renouvellement": null,
+    "surface_lot_m2": 150.0,
+    "surface_totale_immeuble_m2": 1800.0,
+    "inventaire": [
+      "assurance_immeuble",
+      "chauffage_climatisation",
+      "entretien_parties_communes",
+      "espaces_verts",
+      "gardiennage_securite",
+      "taxe_fonciere",
+      "teom"
+    ],
+    "clause_generale": false,
+    "cle_repartition": "surface",
+    "provision_trimestrielle": 4550.0,
+    "sources": [
+      {
+        "document": "bail.pdf",
+        "page": 1,
+        "extrait": null
+      }
+    ]
+  },
+  "decomptes": [
+    {
+      "annee": 2022,
+      "date_envoi": "2023-04-28",
+      "surface_repartition_m2": 1800.0,
+      "postes": [
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 9279.15,
+          "quote_part": 773.26,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0001",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 54739.79,
+          "quote_part": 4561.65,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0002",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 18655.0,
+          "quote_part": 1554.58,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0003",
+          "source": null
+        },
+        {
+          "libelle": "Jardinage",
+          "categorie": "espaces_verts",
+          "montant_immeuble": 6819.13,
+          "quote_part": 568.26,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0004",
+          "source": null
+        },
+        {
+          "libelle": "Gardiennage",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 62556.78,
+          "quote_part": 5213.06,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0005",
+          "source": null
+        },
+        {
+          "libelle": "Taxe foncière et taxes additionnelles",
+          "categorie": "taxe_fonciere",
+          "montant_immeuble": 82425.86,
+          "quote_part": 6868.82,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0006",
+          "source": null
+        },
+        {
+          "libelle": "Taxe d'enlèvement des ordures ménagères",
+          "categorie": "teom",
+          "montant_immeuble": 7221.41,
+          "quote_part": 601.78,
+          "cle_appliquee": "surface",
+          "justificatif": null,
+          "source": null
+        }
+      ],
+      "provisions_versees": 18200.0,
+      "solde_annonce": 1941.41,
+      "sources": [
+        {
+          "document": "decompte_2022.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    },
+    {
+      "annee": 2023,
+      "date_envoi": "2024-04-26",
+      "surface_repartition_m2": 1800.0,
+      "postes": [
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 9532.31,
+          "quote_part": 794.36,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0008",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 56200.1,
+          "quote_part": 4683.34,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0009",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 18918.91,
+          "quote_part": 1576.58,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0010",
+          "source": null
+        },
+        {
+          "libelle": "Jardinage",
+          "categorie": "espaces_verts",
+          "montant_immeuble": 6971.85,
+          "quote_part": 580.99,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0011",
+          "source": null
+        },
+        {
+          "libelle": "Gardiennage",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 64745.54,
+          "quote_part": 5395.46,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0012",
+          "source": null
+        },
+        {
+          "libelle": "Taxe foncière et taxes additionnelles",
+          "categorie": "taxe_fonciere",
+          "montant_immeuble": 85636.64,
+          "quote_part": 7136.39,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0013",
+          "source": null
+        },
+        {
+          "libelle": "Taxe d'enlèvement des ordures ménagères",
+          "categorie": "teom",
+          "montant_immeuble": 7437.9,
+          "quote_part": 619.82,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0014",
+          "source": null
+        },
+        {
+          "libelle": "Mise en conformité accessibilité PMR",
+          "categorie": "travaux_vetuste_conformite",
+          "montant_immeuble": 45525.84,
+          "quote_part": 3793.82,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-9979",
+          "source": null
+        }
+      ],
+      "provisions_versees": 18200.0,
+      "solde_annonce": 6730.76,
+      "sources": [
+        {
+          "document": "decompte_2023.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    },
+    {
+      "annee": 2024,
+      "date_envoi": "2025-12-04",
+      "surface_repartition_m2": 1800.0,
+      "postes": [
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 9792.37,
+          "quote_part": 816.03,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0015",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 57699.37,
+          "quote_part": 4808.28,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0016",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 19186.56,
+          "quote_part": 1598.88,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0017",
+          "source": null
+        },
+        {
+          "libelle": "Jardinage",
+          "categorie": "espaces_verts",
+          "montant_immeuble": 7127.99,
+          "quote_part": 594.0,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0018",
+          "source": null
+        },
+        {
+          "libelle": "Gardiennage",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 67010.89,
+          "quote_part": 5584.24,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0019",
+          "source": null
+        },
+        {
+          "libelle": "Taxe foncière et taxes additionnelles",
+          "categorie": "taxe_fonciere",
+          "montant_immeuble": 88972.48,
+          "quote_part": 7414.37,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0020",
+          "source": null
+        },
+        {
+          "libelle": "Taxe d'enlèvement des ordures ménagères",
+          "categorie": "teom",
+          "montant_immeuble": 7660.88,
+          "quote_part": 638.41,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0021",
+          "source": null
+        }
+      ],
+      "provisions_versees": 18200.0,
+      "solde_annonce": 3254.21,
+      "sources": [
+        {
+          "document": "decompte_2024.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    }
+  ],
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ]
+}

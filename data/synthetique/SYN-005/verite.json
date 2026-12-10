@@ -1,0 +1,25 @@
+{
+  "scenario": "ante_pinel",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R17",
+      "annee": null,
+      "categorie": null,
+      "montant": null,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R03",
+      "annee": 2024,
+      "categorie": "gros_travaux",
+      "montant": 10189.78,
+      "type": "ambigu"
+    }
+  ]
+}

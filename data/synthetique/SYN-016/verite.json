@@ -1,0 +1,53 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R07",
+      "annee": 2024,
+      "categorie": "locaux_vacants",
+      "montant": 1548.8,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R03",
+      "annee": 2022,
+      "categorie": "gros_travaux",
+      "montant": 2330.51,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2022,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 454.87,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2023,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 463.97,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2024,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 473.24,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R04",
+      "annee": 2023,
+      "categorie": "travaux_vetuste_conformite",
+      "montant": 553.1,
+      "type": "ambigu"
+    }
+  ]
+}

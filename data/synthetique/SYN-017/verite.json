@@ -1,0 +1,46 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R04",
+      "annee": 2023,
+      "categorie": "travaux_vetuste_conformite",
+      "montant": 1452.07,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R08",
+      "annee": 2024,
+      "categorie": null,
+      "montant": null,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R15",
+      "annee": 2024,
+      "categorie": null,
+      "montant": 350.0,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R12",
+      "annee": 2024,
+      "categorie": "eau",
+      "montant": 16.58,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R13",
+      "annee": 2024,
+      "categorie": "eau",
+      "montant": null,
+      "type": "ambigu"
+    }
+  ]
+}

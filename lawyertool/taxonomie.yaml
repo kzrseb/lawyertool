@@ -1,0 +1,79 @@
+# Taxonomie des postes de charges.
+# Chaque poste d'un décompte est rangé dans une catégorie. Les règles raisonnent
+# sur ces catégories, pas sur les libellés (qui changent d'un bailleur à l'autre).
+#
+# interdit : si renseigné, la catégorie ne peut jamais être refacturée au locataire
+#            (bail conclu ou renouvelé après la loi Pinel), quelle que soit la clause.
+# a_verifier : la catégorie est refacturable sous conditions -> signalée « ambiguë ».
+# mots_cles : utilisés par l'extracteur sans IA pour classer un libellé (minuscules, sans accents).
+#
+# STATUT : à valider par JM.
+
+categories:
+  nettoyage_parties_communes:
+    libelle: Nettoyage des parties communes
+    mots_cles: [nettoyage, menage, proprete]
+  entretien_parties_communes:
+    libelle: Entretien courant et menues réparations des parties communes
+    mots_cles: [entretien parties communes, petites reparations, menues reparations, entretien courant]
+  ascenseur:
+    libelle: Entretien et maintenance des ascenseurs
+    mots_cles: [ascenseur, elevateur]
+  chauffage_climatisation:
+    libelle: Chauffage, climatisation, ventilation (exploitation et entretien)
+    mots_cles: [chauffage, climatisation, cvc, ventilation, chaufferie]
+  eau:
+    libelle: Eau des parties communes
+    mots_cles: [eau]
+  electricite_parties_communes:
+    libelle: Électricité des parties communes
+    mots_cles: [electricite, eclairage]
+  gardiennage_securite:
+    libelle: Gardiennage, surveillance, sécurité incendie
+    mots_cles: [gardiennage, gardien, surveillance, securite, incendie, ssi]
+  espaces_verts:
+    libelle: Entretien des espaces verts
+    mots_cles: [espaces verts, jardin, jardinage]
+  assurance_immeuble:
+    libelle: Assurance de l'immeuble
+    mots_cles: [assurance, prime pno, multirisque]
+  honoraires_syndic:
+    libelle: Honoraires de syndic / gestion technique de l'immeuble
+    mots_cles: [syndic, gestion technique]
+  taxe_fonciere:
+    libelle: Taxe foncière et taxes additionnelles
+    mots_cles: [taxe fonciere, impot foncier]
+  teom:
+    libelle: Taxe d'enlèvement des ordures ménagères
+    mots_cles: [ordures, teom, enlevement]
+  taxe_bureaux:
+    libelle: Taxe sur les bureaux, locaux commerciaux et de stockage (IDF)
+    mots_cles: [taxe sur les bureaux, taxe bureaux, tsb]
+
+  # --- Catégories interdites (art. R145-35 du Code de commerce) ---
+  gros_travaux:
+    libelle: Grosses réparations de l'article 606 du Code civil et honoraires liés
+    interdit: "Art. R145-35, 1° C. com. ; art. 606 C. civ."
+    mots_cles: [toiture, couverture, gros oeuvre, gros travaux, ravalement structurel, murs porteurs, charpente, refection complete, grosses reparations]
+  honoraires_gestion_loyers:
+    libelle: Honoraires du bailleur liés à la gestion des loyers
+    interdit: "Art. R145-35, 4° C. com."
+    mots_cles: [gestion locative, honoraires de gestion, gestion des loyers, frais de gerance, administration de biens]
+  impots_bailleur:
+    libelle: Impôts dont le bailleur est le redevable légal (CET, CFE, etc.)
+    interdit: "Art. R145-35, 3° C. com."
+    mots_cles: [contribution economique territoriale, cet, cfe, cotisation fonciere des entreprises, cvae]
+  locaux_vacants:
+    libelle: Charges des locaux vacants ou imputables à d'autres locataires
+    interdit: "Art. R145-35, 5° C. com."
+    mots_cles: [locaux vacants, lots vacants, vacance]
+
+  # --- Catégories à vérifier au cas par cas ---
+  travaux_vetuste_conformite:
+    libelle: Travaux de vétusté ou de mise en conformité
+    a_verifier: "Art. R145-35, 2° C. com. : interdits s'ils relèvent des grosses réparations (art. 606 C. civ.)"
+    mots_cles: [vetuste, mise en conformite, mise aux normes, accessibilite]
+  frais_divers:
+    libelle: Frais divers / non détaillés
+    a_verifier: "Poste non identifiable : impossible de vérifier qu'il figure à l'inventaire"
+    mots_cles: [divers, frais generaux, autres frais]

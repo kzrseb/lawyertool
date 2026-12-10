@@ -1,0 +1,33 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R09",
+      "annee": 2025,
+      "categorie": null,
+      "montant": 10560.0,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R14",
+      "annee": 2024,
+      "categorie": "taxe_bureaux",
+      "montant": 443.94,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R08",
+      "annee": 2023,
+      "categorie": null,
+      "montant": null,
+      "type": "non_justifie"
+    }
+  ]
+}

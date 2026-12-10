@@ -1,0 +1,33 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R15",
+      "annee": 2023,
+      "categorie": null,
+      "montant": 350.0,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R09",
+      "annee": 2025,
+      "categorie": null,
+      "montant": 13560.0,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R07",
+      "annee": 2023,
+      "categorie": "locaux_vacants",
+      "montant": 2524.25,
+      "type": "non_du"
+    }
+  ]
+}

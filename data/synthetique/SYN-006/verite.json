@@ -1,0 +1,39 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R16",
+      "annee": 2022,
+      "categorie": "frais_divers",
+      "montant": 351.16,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R15",
+      "annee": 2024,
+      "categorie": null,
+      "montant": 350.0,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R12",
+      "annee": 2024,
+      "categorie": "electricite_parties_communes",
+      "montant": 71.57,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R13",
+      "annee": 2024,
+      "categorie": "electricite_parties_communes",
+      "montant": null,
+      "type": "ambigu"
+    }
+  ]
+}

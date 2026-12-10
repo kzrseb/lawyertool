@@ -1,0 +1,165 @@
+{
+  "scenario": "clause_generale",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R01",
+      "annee": null,
+      "categorie": null,
+      "montant": null,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "ascenseur",
+      "montant": 846.4,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "assurance_immeuble",
+      "montant": 1425.16,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "chauffage_climatisation",
+      "montant": 2019.47,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "electricite_parties_communes",
+      "montant": 1266.51,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "nettoyage_parties_communes",
+      "montant": 4990.85,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "taxe_bureaux",
+      "montant": 3917.54,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "taxe_fonciere",
+      "montant": 13143.55,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "ascenseur",
+      "montant": 866.68,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "assurance_immeuble",
+      "montant": 1453.01,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "chauffage_climatisation",
+      "montant": 2028.51,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "electricite_parties_communes",
+      "montant": 1284.9,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "nettoyage_parties_communes",
+      "montant": 5187.55,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "taxe_bureaux",
+      "montant": 4043.96,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "taxe_fonciere",
+      "montant": 13269.44,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "ascenseur",
+      "montant": 887.44,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "assurance_immeuble",
+      "montant": 1481.41,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "chauffage_climatisation",
+      "montant": 2037.59,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "electricite_parties_communes",
+      "montant": 1303.55,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "nettoyage_parties_communes",
+      "montant": 5392.01,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "taxe_bureaux",
+      "montant": 4174.46,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "taxe_fonciere",
+      "montant": 13396.53,
+      "type": "ambigu"
+    }
+  ]
+}

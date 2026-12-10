@@ -1,0 +1,171 @@
+# Règles de contrôle des charges — fichier destiné à JM.
+#
+# Ce fichier contient le TEXTE des règles (ce que l'outil affiche dans le rapport)
+# et leurs PARAMÈTRES (seuils, dates). La logique est dans lawyertool/regles.py,
+# une fonction par identifiant.
+#
+# Pour chaque règle, JM peut :
+#   - corriger le fondement ou l'explication,
+#   - changer le type (non_du / non_justifie / ambigu) ou la gravité,
+#   - ajuster les paramètres,
+#   - passer le statut de "a_valider" à "valide" (ou "rejete" pour la désactiver).
+#
+# Les fondements ont été rédigés sans accès à Légifrance depuis l'environnement
+# de développement : CHAQUE RÉFÉRENCE EST À VÉRIFIER.
+
+parametres:
+  # Baux conclus ou renouvelés à partir de cette date : régime loi Pinel + décret du 3 nov. 2014.
+  date_regime_pinel: 2014-11-05
+  # Délai de remise de l'état récapitulatif annuel : 30 septembre de l'année N+1.
+  jour_limite_etat_recap: "09-30"
+  # Hausse annuelle d'un poste au-delà de laquelle on signale (0.25 = +25 %).
+  seuil_hausse: 0.25
+  # Prescription quinquennale (années).
+  prescription_annees: 5
+  # Écart toléré (euros) sur les calculs.
+  tolerance_euros: 1.0
+
+regles:
+  R01:
+    titre: Inventaire des charges absent ou remplacé par une clause générale
+    type: ambigu
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. L145-40-2 C. com. : le bail comporte un inventaire précis et limitatif des catégories de charges, impôts, taxes et redevances, avec leur répartition."
+    explication: "Le bail ne contient pas d'inventaire précis des charges (ou se contente d'une formule du type « toutes charges »). Les charges qu'il ne cite pas expressément restent en principe à la charge du bailleur."
+
+  R02:
+    titre: Charge facturée mais absente de l'inventaire du bail
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. L145-40-2 C. com. ; principe : une charge n'est transférée au locataire que par une clause expresse et précise du bail."
+    explication: "Cette catégorie de charge n'est pas prévue par le bail."
+
+  R03:
+    titre: Gros travaux (art. 606 C. civ.) refacturés
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. R145-35, 1° C. com. ; art. 606 C. civ."
+    explication: "Les grosses réparations (toiture, murs porteurs, structure) et les honoraires liés à leur réalisation ne peuvent pas être imputés au locataire."
+
+  R04:
+    titre: Travaux de vétusté ou de mise en conformité refacturés
+    type: ambigu
+    gravite: moyenne
+    statut: a_valider
+    fondement: "Art. R145-35, 2° C. com."
+    explication: "Ces travaux ne peuvent pas être imputés au locataire s'ils relèvent des grosses réparations. À vérifier sur la facture."
+
+  R05:
+    titre: Honoraires de gestion des loyers refacturés
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. R145-35, 4° C. com."
+    explication: "Les honoraires du bailleur liés à la gestion des loyers ne peuvent pas être imputés au locataire."
+
+  R06:
+    titre: Impôt dont le bailleur est redevable refacturé
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. R145-35, 3° C. com. (seules la taxe foncière, ses taxes additionnelles et les taxes liées à l'usage du local peuvent être imputées, si le bail le prévoit)."
+    explication: "Cet impôt a pour redevable légal le bailleur et ne peut pas être imputé au locataire."
+
+  R07:
+    titre: Charges des locaux vacants reportées sur le locataire
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. R145-35, 5° C. com."
+    explication: "La répartition est calculée sur une surface inférieure à la surface totale de l'immeuble : la part des locaux vacants (ou d'autres locataires) est reportée sur le locataire."
+
+  R08:
+    titre: État récapitulatif annuel remis en retard
+    type: non_justifie
+    gravite: moyenne
+    statut: a_valider
+    fondement: "Art. L145-40-2 et R145-36 C. com. : état récapitulatif remis au plus tard le 30 septembre de l'année suivante."
+    explication: "Le décompte a été adressé après la date limite. La sanction (perte du droit de réclamer le solde ?) est à apprécier par l'avocat."
+
+  R09:
+    titre: Provisions payées sans régularisation
+    type: non_justifie
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. L145-40-2 et R145-36 C. com. ; jurisprudence : à défaut de régularisation, les provisions sont sans cause et peuvent être réclamées."
+    explication: "Le locataire a payé des provisions pour cette année mais aucun décompte n'a été produit."
+
+  R10:
+    titre: Poste facturé sans justificatif
+    type: non_justifie
+    gravite: moyenne
+    statut: a_valider
+    fondement: "Art. R145-36 C. com. ; art. 1353 C. civ. (charge de la preuve sur celui qui réclame)."
+    explication: "Aucune pièce justificative n'est référencée pour ce poste."
+
+  R11:
+    titre: Clé de répartition absente du bail
+    type: ambigu
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. L145-40-2 C. com. : le bail précise la répartition des charges entre locataires, en fonction de la surface exploitée. (Point à confirmer par JM.)"
+    explication: "Le bail ne précise pas comment les charges communes sont réparties entre les occupants."
+
+  R12:
+    titre: Clé appliquée différente de celle du bail
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Force obligatoire du contrat (art. 1103 C. civ.) ; art. L145-40-2 C. com."
+    explication: "La clé de répartition utilisée dans le décompte n'est pas celle prévue par le bail. Montant = écart entre la quote-part facturée et celle calculée selon le bail."
+
+  R13:
+    titre: Clé de répartition modifiée d'une année sur l'autre
+    type: ambigu
+    gravite: moyenne
+    statut: a_valider
+    fondement: "Art. R145-38 C. com. (information des locataires sur tout élément modifiant la répartition). Référence à vérifier."
+    explication: "La clé appliquée à ce poste a changé par rapport à l'année précédente sans explication au dossier."
+
+  R14:
+    titre: Hausse anormale d'un poste
+    type: ambigu
+    gravite: basse
+    statut: a_valider
+    fondement: "Contrôle de cohérence (pas de règle légale) : une forte hausse doit être expliquée par le bailleur."
+    explication: "Ce poste augmente fortement par rapport à l'année précédente. Montant = hausse constatée."
+
+  R15:
+    titre: Erreur de calcul du solde de régularisation
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Le solde doit être égal à la somme des quote-parts moins les provisions versées."
+    explication: "Le solde annoncé ne correspond pas au calcul. Montant = écart en défaveur du locataire."
+
+  R16:
+    titre: Poste non identifiable
+    type: ambigu
+    gravite: moyenne
+    statut: a_valider
+    fondement: "Art. L145-40-2 C. com. : seules les catégories inventoriées peuvent être refacturées ; un libellé vague empêche la vérification."
+    explication: "Le libellé du poste ne permet pas de savoir de quelle charge il s'agit."
+
+  R17:
+    titre: Bail antérieur à la loi Pinel
+    type: ambigu
+    gravite: haute
+    statut: a_valider
+    fondement: "Loi n° 2014-626 du 18 juin 2014 et décret n° 2014-1317 du 3 novembre 2014 : applicables aux baux conclus ou renouvelés à compter du 5 novembre 2014."
+    explication: "Le bail a été conclu (et n'a pas été renouvelé) avant le régime Pinel. Les interdictions de l'art. R145-35 ne s'appliquent pas d'office : seule compte la rédaction du bail. Les anomalies « non dues » fondées sur R145-35 sont rétrogradées en « ambiguës »."
+
+  R18:
+    titre: Sommes prescrites
+    type: ambigu
+    gravite: basse
+    statut: a_valider
+    fondement: "Art. 2224 C. civ. ; art. L110-4 C. com. : prescription de 5 ans."
+    explication: "Ces anomalies portent sur une année de plus de 5 ans : les montants sont exclus du total récupérable."

@@ -1,0 +1,53 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R14",
+      "annee": 2024,
+      "categorie": "honoraires_syndic",
+      "montant": 314.29,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2022,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 886.96,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2023,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 904.7,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2024,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 922.79,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R03",
+      "annee": 2024,
+      "categorie": "gros_travaux",
+      "montant": 8724.54,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R10",
+      "annee": 2023,
+      "categorie": "ascenseur",
+      "montant": 554.12,
+      "type": "non_justifie"
+    }
+  ]
+}

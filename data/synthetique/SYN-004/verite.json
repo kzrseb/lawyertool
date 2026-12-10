@@ -1,0 +1,25 @@
+{
+  "scenario": "cle_absente",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R11",
+      "annee": null,
+      "categorie": null,
+      "montant": null,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R10",
+      "annee": 2023,
+      "categorie": "espaces_verts",
+      "montant": 411.72,
+      "type": "non_justifie"
+    }
+  ]
+}

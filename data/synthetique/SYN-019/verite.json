@@ -1,0 +1,32 @@
+{
+  "scenario": "aleatoire",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R16",
+      "annee": 2024,
+      "categorie": "frais_divers",
+      "montant": 259.7,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R03",
+      "annee": 2024,
+      "categorie": "gros_travaux",
+      "montant": 4850.32,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R06",
+      "annee": 2023,
+      "categorie": "impots_bailleur",
+      "montant": 531.95,
+      "type": "non_du"
+    }
+  ]
+}

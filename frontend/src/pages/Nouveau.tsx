@@ -1,7 +1,7 @@
 import { ArrowLeft, FileText, Sparkles, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, ErreurApi } from "../api";
+import { api, DEMO, ErreurApi } from "../api";
 import { Alerte, Bouton, Carte, Champ, cx, Liste, Saisie, Segment } from "../components/ui";
 import { useSession } from "../session";
 
@@ -35,7 +35,7 @@ export default function Nouveau() {
   }
 
   const aBail = pieces.some((p) => p.genre === "bail");
-  const pret = reference.trim() && pieces.length > 0;
+  const pret = reference.trim() && (DEMO || pieces.length > 0);
 
   async function creer() {
     setErreur(""); setCharge(true);
@@ -141,6 +141,7 @@ export default function Nouveau() {
             </div>
             {extracteur === "ia" && <p className="text-[11.5px] text-gris mt-3 leading-relaxed">Le contenu des PDF est transmis à l'API Anthropic pour la lecture. Vérifiez votre accord de confidentialité.</p>}
           </Carte>
+          {DEMO && <Alerte ton="info">Démo : les pièces ajoutées ne sont pas lues. Un dossier fictif est utilisé à leur place.</Alerte>}
           {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
           <Bouton className="w-full h-11" disabled={!pret} charge={charge} onClick={creer}>Créer et lire les documents</Bouton>
           {!pret && <p className="text-xs text-gris text-center">Indiquez une référence et ajoutez au moins une pièce.</p>}

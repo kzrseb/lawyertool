@@ -1,6 +1,8 @@
 import { LogOut, Scale } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSession } from "../session";
+import { DEMO } from "../api";
+import { BandeauDemo } from "./Demo";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { moi, quitter } = useSession();
@@ -21,13 +23,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <div className="text-xs text-white/55">{moi?.cabinet}</div>
             </div>
             <span className="grid place-items-center size-8 rounded-full bg-or/90 text-marine text-xs font-semibold">{initiales}</span>
-            <button
+            {!DEMO && <button
               onClick={async () => { await quitter(); nav("/connexion"); }}
               className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 cursor-pointer" title="Se déconnecter"
-            ><LogOut className="size-4" /></button>
+            ><LogOut className="size-4" /></button>}
           </div>
         </div>
       </header>
+      {DEMO && <BandeauDemo />}
       <main className="flex-1">{children}</main>
       <footer className="text-center text-xs text-gris py-6">
         Outil d'aide à l'analyse — chaque point doit être validé par un avocat. v{moi?.version}

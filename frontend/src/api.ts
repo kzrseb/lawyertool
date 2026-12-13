@@ -74,7 +74,7 @@ async function appel<T>(methode: string, url: string, corps?: unknown): Promise<
   return data as T;
 }
 
-export const api = {
+const apiReelle = {
   moi: () => appel<Moi>("GET", "/api/auth/moi"),
   connexion: (email: string, mot_de_passe: string) => appel("POST", "/api/auth/connexion", { email, mot_de_passe }),
   deconnexion: () => appel("POST", "/api/auth/deconnexion"),
@@ -91,3 +91,10 @@ export const api = {
   urlDocument: (id: string, nom: string, page?: number | null) =>
     `/api/dossiers/${id}/documents/${encodeURIComponent(nom)}${page ? `#page=${page}` : ""}`,
 };
+
+import { api as apiDemo } from "@demo";
+export const DEMO = import.meta.env.VITE_DEMO === "1";
+export const api: typeof apiReelle = DEMO ? (apiDemo as unknown as typeof apiReelle) : apiReelle;
+
+/** Confirmation : la démo en ligne ne peut pas ouvrir de boîte de dialogue du navigateur. */
+export const demander = (message: string) => DEMO || window.confirm(message);

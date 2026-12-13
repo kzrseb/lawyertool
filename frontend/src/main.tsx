@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./index.css";
 import { SessionProvider, useSession } from "./session";
 import Layout from "./components/Layout";
@@ -9,6 +9,9 @@ import Dossiers from "./pages/Dossiers";
 import Nouveau from "./pages/Nouveau";
 import DossierPage from "./pages/Dossier";
 import { Chargement } from "./components/ui";
+import { DEMO } from "./api";
+
+const Routeur = DEMO ? MemoryRouter : BrowserRouter;
 
 function Protege({ children }: { children: React.ReactNode }) {
   const { moi, charge } = useSession();
@@ -19,7 +22,7 @@ function Protege({ children }: { children: React.ReactNode }) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Routeur>
       <SessionProvider>
         <Routes>
           <Route path="/connexion" element={<Connexion />} />
@@ -29,6 +32,6 @@ createRoot(document.getElementById("root")!).render(
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </SessionProvider>
-    </BrowserRouter>
+    </Routeur>
   </StrictMode>,
 );

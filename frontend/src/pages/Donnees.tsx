@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowRight, Eye, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, ErreurApi, type Decompte, type Donnees as D, type DossierDetail, type Poste } from "../api";
+import { api, demander, ErreurApi, type Decompte, type Donnees as D, type DossierDetail, type Poste } from "../api";
 import { Alerte, Bouton, Carte, Champ, cx, Liste, Saisie, Segment } from "../components/ui";
 import { CLES, eur } from "../format";
 import { useSession } from "../session";
@@ -155,7 +155,7 @@ function CarteDecompte({ dec, onChange, onSuppr, ouvrir }: { dec: Decompte; onCh
           <Saisie type="number" className="w-24 h-9 font-serif text-lg" value={dec.annee} onChange={(e) => onChange((d) => { d.annee = Number(e.target.value); })} />
         </div>
         {doc && <VoirPiece onClick={() => ouvrir(doc, dec.sources[0]?.page)} libelle={doc} />}
-        <button onClick={() => { if (confirm(`Retirer l'exercice ${dec.annee} ?`)) onSuppr(); }} className="ml-auto p-2 rounded-md text-gris hover:text-du hover:bg-du-fond cursor-pointer" title="Retirer l'exercice"><Trash2 className="size-4" /></button>
+        <button onClick={() => { if (demander(`Retirer l'exercice ${dec.annee} ?`)) onSuppr(); }} className="ml-auto p-2 rounded-md text-gris hover:text-du hover:bg-du-fond cursor-pointer" title="Retirer l'exercice"><Trash2 className="size-4" /></button>
       </div>
       <div className="p-6 grid sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <Champ label="Date d'envoi"><Saisie type="date" value={dec.date_envoi ?? ""} onChange={(e) => onChange((d) => { d.date_envoi = e.target.value || null; })} /></Champ>

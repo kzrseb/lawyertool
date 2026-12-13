@@ -1,7 +1,8 @@
 import { ArrowLeft, FileText, Loader2, PanelRightClose, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from "react-router-dom";
-import { api, type DossierDetail } from "../api";
+import { api, DEMO, demander, type DossierDetail } from "../api";
+import { TexteDocument } from "../components/Demo";
 import { Bouton, Chargement, cx, Pastille } from "../components/ui";
 import { depuis, STATUTS } from "../format";
 import Analyse from "./Analyse";
@@ -29,7 +30,7 @@ export default function DossierPage() {
 
   const ouvrir: Ouvrir = (nom, page) => setPiece({ nom, page });
   const supprimer = async () => {
-    if (!confirm(`Supprimer définitivement le dossier « ${d.reference} » et ses pièces ?`)) return;
+    if (!demander(`Supprimer définitivement le dossier « ${d.reference} » et ses pièces ?`)) return;
     await api.supprimer(d.id);
     nav("/");
   };
@@ -83,7 +84,7 @@ export default function DossierPage() {
                   {piece.page && <span className="text-gris text-xs">page {piece.page}</span>}
                   <button onClick={() => setPiece(null)} className="ml-auto p-1.5 rounded-md text-gris hover:bg-ligne-2 cursor-pointer" title="Fermer"><PanelRightClose className="size-4" /></button>
                 </div>
-                <iframe key={piece.nom + piece.page} title={piece.nom} src={api.urlDocument(d.id, piece.nom, piece.page)} className="flex-1 w-full bg-ligne-2" />
+                {DEMO ? <TexteDocument dossier={d.id} nom={piece.nom} page={piece.page} /> : <iframe key={piece.nom + piece.page} title={piece.nom} src={api.urlDocument(d.id, piece.nom, piece.page)} className="flex-1 w-full bg-ligne-2" />}
               </aside>
             )}
           </div>

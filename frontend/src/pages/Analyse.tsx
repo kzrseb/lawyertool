@@ -1,10 +1,11 @@
 import { BookOpen, Check, ChevronDown, Download, ExternalLink, Eye, FileSignature, MessageSquare, Printer, RotateCcw, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { api, type Anomalie, type Decision, type DossierDetail, type Resultat, type TypeAnomalie } from "../api";
+import { api, DEMO, type Anomalie, type Decision, type DossierDetail, type Resultat, type TypeAnomalie } from "../api";
 import { Alerte, Bouton, Carte, cx, Pastille, Segment } from "../components/ui";
 import { eur, TYPES } from "../format";
 import { useLibelleCategorie } from "../session";
 import type { Ouvrir } from "./Dossier";
+import { FenetreExport } from "../components/Demo";
 
 type FiltreType = "tous" | TypeAnomalie;
 type FiltreDecision = "toutes" | Decision;
@@ -22,6 +23,9 @@ export default function Analyse({ d, onResultat, ouvrir }: { d: DossierDetail; o
   const total = r.anomalies.length;
   const faits = r.compte.retenue + r.compte.ecartee;
   const base = `/api/dossiers/${d.id}/export`;
+  const [exp, setExp] = useState<"" | "rapport" | "lettre" | "imprimer">("");
+  const Lien = ({ href, cle, children }: { href: string; cle: "rapport" | "lettre" | "imprimer"; children: React.ReactNode }) =>
+    DEMO ? <span onClick={() => setExp(cle)}>{children}</span> : <a href={href} target={cle === "imprimer" ? "_blank" : undefined} rel="noreferrer">{children}</a>;
 
   return (
     <div className="space-y-6">
@@ -68,9 +72,9 @@ export default function Analyse({ d, onResultat, ouvrir }: { d: DossierDetail; o
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={`${base}/rapport.docx`}><Bouton variante="secondaire" taille="sm"><Download className="size-3.5" /> Rapport Word</Bouton></a>
-          {locataire && <a href={`${base}/lettre.docx`}><Bouton variante="secondaire" taille="sm"><FileSignature className="size-3.5" /> Lettre au bailleur</Bouton></a>}
-          <a href={`${base}/rapport.html`} target="_blank" rel="noreferrer"><Bouton variante="secondaire" taille="sm"><Printer className="size-3.5" /> Imprimer</Bouton></a>
+          <Lien href={`${base}/rapport.docx`} cle="rapport"><Bouton variante="secondaire" taille="sm"><Download className="size-3.5" /> Rapport Word</Bouton></Lien>
+          {locataire && <Lien href={`${base}/lettre.docx`} cle="lettre"><Bouton variante="secondaire" taille="sm"><FileSignature className="size-3.5" /> Lettre au bailleur</Bouton></Lien>}
+          <Lien href={`${base}/rapport.html`} cle="imprimer"><Bouton variante="secondaire" taille="sm"><Printer className="size-3.5" /> Imprimer</Bouton></Lien>
         </div>
       </Carte>
 
@@ -79,6 +83,16 @@ export default function Analyse({ d, onResultat, ouvrir }: { d: DossierDetail; o
           ...(Object.keys(TYPES) as TypeAnomalie[]).map((t) => ({ v: t, l: TYPES[t].libelle }))]} />
         <Segment taille="sm" valeur={fd} onChange={setFd} options={[{ v: "toutes", l: "Toutes décisions" }, { v: "a_examiner", l: "À examiner" }, { v: "retenue", l: "Retenues" }, { v: "ecartee", l: "Écartées" }]} />
       </div>
+
+      {exp && (
+        <FenetreExport titre={{ rapport: "Rapport Word", lettre: "Lettre au bailleur", imprimer: "Version imprimable" }[exp]} onFermer={() => setExp("")}>
+          <p>Dans la version installée, ce bouton {exp === "imprimer" ? "ouvre le rapport prêt à imprimer ou à enregistrer en PDF" : "télécharge un fichier Word modifiable"}.</p>
+          {exp === "lettre"
+            ? <p>La lettre reprend les charges non dues et non justifiées encore retenues ({eur(r.totaux.non_du)} non dus ici), avec leur fondement, la demande de remboursement et la demande de justificatifs (art. R. 145-36 C. com.).</p>
+            : <p>Le rapport reprend la situation du dossier, les trois totaux et chaque point non écarté, avec son fondement et vos notes.</p>}
+          <p className="text-gris text-xs">Les téléchargements ne sont pas possibles dans cette démo en ligne.</p>
+        </FenetreExport>
+      )}
 
       <div className="space-y-3">
         {liste.map((a) => <CarteAnomalie key={a.cle} a={a} decider={decider} ouvrir={ouvrir} />)}

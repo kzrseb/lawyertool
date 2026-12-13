@@ -1,0 +1,55 @@
+{
+  "scenario": "aleatoire",
+  "type_immeuble": "copro_plusieurs",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R12",
+      "annee": 2024,
+      "categorie": "gardiennage_securite",
+      "montant": 4579.6,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R13",
+      "annee": 2024,
+      "categorie": "gardiennage_securite",
+      "montant": null,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R10",
+      "annee": 2022,
+      "categorie": "nettoyage_parties_communes",
+      "montant": 15291.79,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R09",
+      "annee": 2025,
+      "categorie": null,
+      "montant": 95800.0,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R08",
+      "annee": 2022,
+      "categorie": null,
+      "montant": null,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R15",
+      "annee": 2022,
+      "categorie": null,
+      "montant": 350.0,
+      "type": "non_du"
+    }
+  ]
+}

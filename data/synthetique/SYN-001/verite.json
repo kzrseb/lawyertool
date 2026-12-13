@@ -1,5 +1,6 @@
 {
   "scenario": "propre",
+  "type_immeuble": "mono",
   "annees_provisions": [
     2022,
     2023,

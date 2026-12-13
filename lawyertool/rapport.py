@@ -8,7 +8,7 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 
 from . import __version__
 from .models import Anomalie, Dossier
-from .regles import taxonomie, totaux
+from .regles import situation_effective, taxonomie, totaux
 
 
 def eur(x: float) -> str:
@@ -21,7 +21,7 @@ def rendre_html(dossier: Dossier, anomalies: list[Anomalie]) -> str:
     env.filters["libelle"] = lambda code: taxo.get(code, {}).get("libelle", code)
     t = totaux(anomalies)
     return env.get_template("rapport.html").render(
-        d=dossier, anomalies=anomalies, t=type("T", (), t), eur=eur, version=__version__
+        d=dossier, anomalies=anomalies, sit=situation_effective(dossier), t=type("T", (), t), eur=eur, version=__version__
     )
 
 

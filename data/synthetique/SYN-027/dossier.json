@@ -1,0 +1,341 @@
+{
+  "reference": "SYN-027",
+  "partie": "locataire",
+  "date_analyse": "2026-11-15",
+  "bail": {
+    "date_signature": "2020-11-13",
+    "date_dernier_renouvellement": null,
+    "surface_lot_m2": 150.0,
+    "surface_totale_immeuble_m2": null,
+    "tantiemes_lot": 180.0,
+    "tantiemes_total": 10000.0,
+    "regime_propriete": "copropriete",
+    "perimetre_bailleur": "lot_unique",
+    "inventaire": [
+      "assurance_immeuble",
+      "chauffage_climatisation",
+      "eau",
+      "electricite_parties_communes",
+      "gardiennage_securite",
+      "taxe_fonciere",
+      "teom"
+    ],
+    "clause_generale": false,
+    "cle_repartition": "tantiemes",
+    "provision_trimestrielle": 1080.0,
+    "sources": [
+      {
+        "document": "bail.pdf",
+        "page": 1,
+        "extrait": null
+      }
+    ]
+  },
+  "situation": {
+    "regime_propriete": "inconnu",
+    "perimetre_bailleur": "inconnu",
+    "regime_pinel": "auto",
+    "origine": "extrait"
+  },
+  "decomptes": [
+    {
+      "annee": 2022,
+      "date_envoi": "2023-03-15",
+      "surface_repartition_m2": null,
+      "charges_syndic_lot": 2775.63,
+      "postes": [
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 19544.05,
+          "quote_part": 351.79,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2022-0001",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 57697.06,
+          "quote_part": 1038.55,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2022-0002",
+          "source": null
+        },
+        {
+          "libelle": "Eau parties communes",
+          "categorie": "eau",
+          "montant_immeuble": 4232.08,
+          "quote_part": 76.18,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2022-0003",
+          "source": null
+        },
+        {
+          "libelle": "Électricité parties communes",
+          "categorie": "electricite_parties_communes",
+          "montant_immeuble": 9867.76,
+          "quote_part": 177.62,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2022-0004",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 14034.9,
+          "quote_part": 252.63,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2022-0005",
+          "source": null
+        },
+        {
+          "libelle": "Surveillance et sécurité incendie",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 48825.69,
+          "quote_part": 878.86,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2022-0006",
+          "source": null
+        },
+        {
+          "libelle": "Taxe foncière",
+          "categorie": "taxe_fonciere",
+          "montant_immeuble": 1184.82,
+          "quote_part": 1184.82,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2022-0007",
+          "source": null
+        },
+        {
+          "libelle": "TEOM",
+          "categorie": "teom",
+          "montant_immeuble": 265.38,
+          "quote_part": 265.38,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2022-0008",
+          "source": null
+        },
+        {
+          "libelle": "Honoraires de gestion locative",
+          "categorie": "honoraires_gestion_loyers",
+          "montant_immeuble": 336.53,
+          "quote_part": 336.53,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2022-9971",
+          "source": null
+        }
+      ],
+      "provisions_versees": 4320.0,
+      "solde_annonce": 242.36,
+      "sources": [
+        {
+          "document": "decompte_2022.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    },
+    {
+      "annee": 2023,
+      "date_envoi": "2024-04-23",
+      "surface_repartition_m2": null,
+      "charges_syndic_lot": 2862.9,
+      "postes": [
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 20149.89,
+          "quote_part": 362.7,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2023-0009",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 59321.9,
+          "quote_part": 1067.79,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2023-0010",
+          "source": null
+        },
+        {
+          "libelle": "Eau parties communes",
+          "categorie": "eau",
+          "montant_immeuble": 4268.4,
+          "quote_part": 76.83,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2023-0011",
+          "source": null
+        },
+        {
+          "libelle": "Électricité parties communes",
+          "categorie": "electricite_parties_communes",
+          "montant_immeuble": 10109.27,
+          "quote_part": 181.97,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2023-0012",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 14424.5,
+          "quote_part": 259.64,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2023-0013",
+          "source": null
+        },
+        {
+          "libelle": "Surveillance et sécurité incendie",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 50776.04,
+          "quote_part": 913.97,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2023-0014",
+          "source": null
+        },
+        {
+          "libelle": "Taxe foncière",
+          "categorie": "taxe_fonciere",
+          "montant_immeuble": 1194.3,
+          "quote_part": 1194.3,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2023-0015",
+          "source": null
+        },
+        {
+          "libelle": "TEOM",
+          "categorie": "teom",
+          "montant_immeuble": 266.82,
+          "quote_part": 266.82,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2023-0016",
+          "source": null
+        },
+        {
+          "libelle": "Honoraires de gestion locative",
+          "categorie": "honoraires_gestion_loyers",
+          "montant_immeuble": 343.26,
+          "quote_part": 343.26,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2023-9261",
+          "source": null
+        }
+      ],
+      "provisions_versees": 4320.0,
+      "solde_annonce": 347.28,
+      "sources": [
+        {
+          "document": "decompte_2023.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    },
+    {
+      "annee": 2024,
+      "date_envoi": "2025-12-06",
+      "surface_repartition_m2": null,
+      "charges_syndic_lot": 2953.04,
+      "postes": [
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 20774.51,
+          "quote_part": 373.94,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0017",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 60992.49,
+          "quote_part": 1097.86,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0018",
+          "source": null
+        },
+        {
+          "libelle": "Eau parties communes",
+          "categorie": "eau",
+          "montant_immeuble": 4305.04,
+          "quote_part": 77.49,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0019",
+          "source": null
+        },
+        {
+          "libelle": "Électricité parties communes",
+          "categorie": "electricite_parties_communes",
+          "montant_immeuble": 10356.7,
+          "quote_part": 186.42,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0020",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 14824.92,
+          "quote_part": 266.85,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0021",
+          "source": null
+        },
+        {
+          "libelle": "Surveillance et sécurité incendie",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 52804.3,
+          "quote_part": 950.48,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0022",
+          "source": null
+        },
+        {
+          "libelle": "Taxe foncière",
+          "categorie": "taxe_fonciere",
+          "montant_immeuble": 1203.87,
+          "quote_part": 1203.87,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2024-0023",
+          "source": null
+        },
+        {
+          "libelle": "TEOM",
+          "categorie": "teom",
+          "montant_immeuble": 268.27,
+          "quote_part": 268.27,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2024-0024",
+          "source": null
+        },
+        {
+          "libelle": "Honoraires de gestion locative",
+          "categorie": "honoraires_gestion_loyers",
+          "montant_immeuble": 350.12,
+          "quote_part": 350.12,
+          "cle_appliquee": "lot",
+          "justificatif": "FAC-2024-9828",
+          "source": null
+        }
+      ],
+      "provisions_versees": 4320.0,
+      "solde_annonce": 805.3,
+      "sources": [
+        {
+          "document": "decompte_2024.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    }
+  ],
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ]
+}

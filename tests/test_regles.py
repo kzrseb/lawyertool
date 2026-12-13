@@ -120,3 +120,61 @@ def test_totaux_sans_double_comptage():
     d = dossier({2023: [poste("espaces_verts", qp=700, just=None)]})
     t = totaux(analyser(d))
     assert t["non_du"] == 700 and t["non_justifie"] == 0
+
+
+# ---------------------------------------------------------------- situation (copropriété, périmètre, Pinel)
+from lawyertool.models import PerimetreBailleur, RegimePinel, RegimePropriete, Situation  # noqa: E402
+
+
+def test_vacants_ignore_si_lot_unique():
+    d = dossier({2023: [poste("nettoyage_parties_communes", qp=1250, mi=10000)]},
+                perimetre_bailleur=PerimetreBailleur.LOT_UNIQUE)
+    d.decomptes[0].surface_repartition_m2 = 800
+    d.decomptes[0].solde_annonce = 250
+    assert "R07" not in ids(d)
+
+
+def test_cle_non_surface_plusieurs_locataires():
+    d = dossier({2023: [poste("nettoyage_parties_communes", cle=CleRepartition.CHIFFRE_AFFAIRES)]},
+                cle_repartition=CleRepartition.CHIFFRE_AFFAIRES,
+                perimetre_bailleur=PerimetreBailleur.PLUSIEURS_LOTS)
+    assert "R19" in ids(d)
+    d.bail.perimetre_bailleur = PerimetreBailleur.LOT_UNIQUE
+    assert "R19" not in ids(d)
+
+
+def test_monopropriete_implique_immeuble_entier():
+    d = dossier({2023: [poste("nettoyage_parties_communes", cle=CleRepartition.TANTIEMES)]},
+                cle_repartition=CleRepartition.TANTIEMES)
+    d.situation = Situation(regime_propriete=RegimePropriete.MONOPROPRIETE, origine="declare")
+    assert "R19" in ids(d)
+
+
+def test_plafond_syndic_copro_lot_unique():
+    d = dossier({2023: [poste("nettoyage_parties_communes", qp=1100, cle=CleRepartition.TANTIEMES),
+                        poste("taxe_fonciere", qp=900, cle=CleRepartition.LOT)]},
+                cle_repartition=CleRepartition.TANTIEMES, tantiemes_lot=100, tantiemes_total=1000,
+                regime_propriete=RegimePropriete.COPROPRIETE, perimetre_bailleur=PerimetreBailleur.LOT_UNIQUE)
+    d.decomptes[0].charges_syndic_lot = 1000
+    r = [a for a in analyser(d) if a.regle_id == "R20"]
+    assert len(r) == 1 and r[0].montant == 100  # la taxe foncière n'entre pas dans le plafond
+
+
+def test_fonds_travaux():
+    d = dossier({2023: [poste("nettoyage_parties_communes"), poste("fonds_travaux", qp=300)]},
+                regime_propriete=RegimePropriete.COPROPRIETE)
+    r = [a for a in analyser(d) if a.regle_id == "R21"]
+    assert r and r[0].type == TypeAnomalie.AMBIGU and r[0].montant == 300
+
+
+def test_pinel_declare_l_emporte_sur_les_dates():
+    d = dossier({2023: [poste("gros_travaux")]})  # signé en 2018
+    d.decomptes[0].date_envoi = date(2024, 12, 15)
+    d.situation = Situation(regime_pinel=RegimePinel.AVANT, origine="declare")
+    r = {a.regle_id: a for a in analyser(d)}
+    assert "R17" in r and r["R03"].type == TypeAnomalie.AMBIGU
+    assert "R08" not in r  # délai du 30 septembre : régime Pinel uniquement
+    d.situation = Situation(regime_pinel=RegimePinel.APRES, origine="declare")
+    d.bail.date_signature = date(2010, 1, 1)
+    r = {a.regle_id: a for a in analyser(d)}
+    assert "R17" not in r and r["R03"].type == TypeAnomalie.NON_DU

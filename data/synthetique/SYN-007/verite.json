@@ -1,5 +1,6 @@
 {
-  "scenario": "aleatoire",
+  "scenario": "cle_chiffre_affaires",
+  "type_immeuble": "copro_plusieurs",
   "annees_provisions": [
     2022,
     2023,
@@ -8,31 +9,10 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R15",
-      "annee": 2023,
-      "categorie": null,
-      "montant": 350.0,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R10",
-      "annee": 2022,
-      "categorie": "teom",
-      "montant": 601.78,
-      "type": "non_justifie"
-    },
-    {
-      "regle_id": "R08",
-      "annee": 2024,
+      "regle_id": "R19",
+      "annee": null,
       "categorie": null,
       "montant": null,
-      "type": "non_justifie"
-    },
-    {
-      "regle_id": "R04",
-      "annee": 2023,
-      "categorie": "travaux_vetuste_conformite",
-      "montant": 3793.82,
       "type": "ambigu"
     }
   ]

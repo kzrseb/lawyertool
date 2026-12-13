@@ -160,7 +160,31 @@ regles:
     gravite: haute
     statut: a_valider
     fondement: "Loi n° 2014-626 du 18 juin 2014 et décret n° 2014-1317 du 3 novembre 2014 : applicables aux baux conclus ou renouvelés à compter du 5 novembre 2014."
-    explication: "Le bail a été conclu (et n'a pas été renouvelé) avant le régime Pinel. Les interdictions de l'art. R145-35 ne s'appliquent pas d'office : seule compte la rédaction du bail. Les anomalies « non dues » fondées sur R145-35 sont rétrogradées en « ambiguës »."
+    explication: "Le bail a été conclu (et n'a pas été renouvelé) avant le régime Pinel. Les interdictions de l'art. R145-35 ne s'appliquent pas d'office : seule compte la rédaction du bail, interprétée strictement. Conséquences : les anomalies fondées sur R145-35 sont rétrogradées en « ambiguës » ; le délai du 30 septembre (R08) et la répartition à la surface (R19) ne sont pas contrôlés."
+
+  R19:
+    titre: Clé de répartition non fondée sur la surface exploitée
+    type: ambigu
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. L145-40-2 C. com. : dans un ensemble immobilier comportant plusieurs locataires, la répartition est fonction de la surface exploitée. (Lecture à confirmer par JM.)"
+    explication: "Le bailleur possède plusieurs lots (ou l'immeuble entier) : le bail devrait répartir les charges entre locataires selon la surface exploitée, or il prévoit une autre clé."
+
+  R20:
+    titre: Charges de copropriété refacturées au-delà de l'appel du syndic
+    type: non_du
+    gravite: haute
+    statut: a_valider
+    fondement: "Le locataire ne rembourse que les dépenses réellement exposées par le bailleur (art. 1353 C. civ. ; art. L145-40-2 C. com.). En copropriété, le plafond est le relevé individuel de charges du syndic pour le lot."
+    explication: "Le total des charges de copropriété refacturées dépasse ce que le syndic a appelé au bailleur pour le lot. Montant = dépassement."
+
+  R21:
+    titre: Cotisation au fonds de travaux de copropriété refacturée
+    type: ambigu
+    gravite: moyenne
+    statut: a_valider
+    fondement: "Art. 14-2 loi du 10 juillet 1965 ; art. R145-35, 1° C. com. (le fonds finance notamment de gros travaux)."
+    explication: "Le fonds de travaux est une épargne attachée au lot, qui reste acquise au copropriétaire et finance souvent de gros travaux : sa refacturation au locataire est contestable."
 
   R18:
     titre: Sommes prescrites

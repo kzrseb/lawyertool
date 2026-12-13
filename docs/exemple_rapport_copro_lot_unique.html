@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Contrôle des charges – SYN-009</title>
+<style>
+  :root { --encre:#1d2330; --gris:#5b6475; --ligne:#e3e6ec; --rouge:#b3261e; --orange:#a15c00; --bleu:#1f4e9c; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--encre); max-width: 960px; margin: 32px auto; padding: 0 20px; line-height: 1.45; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .sous { color: var(--gris); margin-top: 0; }
+  .alerte { background:#fff7e6; border:1px solid #f0d9a8; padding:10px 14px; border-radius:6px; font-size:14px; }
+  .tuiles { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin: 24px 0; }
+  .tuile { border:1px solid var(--ligne); border-radius:8px; padding:14px; }
+  .tuile .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tuile .l { color: var(--gris); font-size: 13px; }
+  .non_du .v { color: var(--rouge); } .non_justifie .v { color: var(--orange); } .ambigu .v { color: var(--bleu); }
+  h2 { font-size: 18px; border-bottom: 1px solid var(--ligne); padding-bottom: 6px; margin-top: 32px; }
+  .anom { border:1px solid var(--ligne); border-left: 4px solid var(--gris); border-radius:6px; padding:10px 14px; margin: 10px 0; }
+  .anom.non_du { border-left-color: var(--rouge); } .anom.non_justifie { border-left-color: var(--orange); } .anom.ambigu { border-left-color: var(--bleu); }
+  .anom .tete { display:flex; justify-content:space-between; gap: 12px; font-weight:600; }
+  .anom .m { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .anom .meta { color: var(--gris); font-size: 13px; }
+  .anom .fond { font-size: 13px; margin-top: 4px; }
+  .prescrit { opacity: .55; }
+  .badge { font-size: 11px; border:1px solid var(--ligne); border-radius: 10px; padding: 1px 7px; color: var(--gris); font-weight: 400; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border-bottom: 1px solid var(--ligne); padding: 6px 8px; text-align: left; }
+  td.n { text-align:right; font-variant-numeric: tabular-nums; }
+  footer { color: var(--gris); font-size: 12px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<h1>Contrôle des charges – SYN-009</h1>
+<p class="sous">Point de vue : locataire · Analyse du 15/11/2026 · 3 exercice(s) analysé(s)</p>
+
+<table class="situation">
+  <tr><th>Immeuble</th><td>copropriété</td></tr>
+  <tr><th>Bailleur</th><td>bailleur propriétaire du seul lot loué</td></tr>
+  <tr><th>Régime du bail</th><td>après la loi Pinel (déduit des dates)</td></tr>
+</table>
+
+<br>
+<p class="alerte">Rapport généré automatiquement. Les règles appliquées sont en cours de validation juridique : chaque point doit être vérifié par un avocat avant toute réclamation.</p>
+
+<div class="tuiles">
+  <div class="tuile non_du"><div class="v">1 232,77 €</div><div class="l">Non dû · récupérable</div></div>
+  <div class="tuile non_justifie"><div class="v">185,46 €</div><div class="l">Non justifié · à contester</div></div>
+  <div class="tuile ambigu"><div class="v">794,72 €</div><div class="l">Ambigu · à examiner</div></div>
+</div>
+
+
+
+
+<h2>Charges non dues (5)</h2>
+
+<div class="anom non_du ">
+  <div class="tete"><span>Honoraires de gestion des loyers refacturés — Honoraires de gestion locative <span class="badge">R05</span></span>
+  <span class="m">339,45 €</span></div>
+  <div class="meta">Exercice 2022 · decompte_2022.pdf, p. 1</div>
+  <div>Les honoraires du bailleur liés à la gestion des loyers ne peuvent pas être imputés au locataire.</div>
+  <div class="fond"><b>Fondement :</b> Art. R145-35, 4° C. com.</div>
+</div>
+
+<div class="anom non_du ">
+  <div class="tete"><span>Honoraires de gestion des loyers refacturés — Honoraires de gestion locative <span class="badge">R05</span></span>
+  <span class="m">346,23 €</span></div>
+  <div class="meta">Exercice 2023 · decompte_2023.pdf, p. 1</div>
+  <div>Les honoraires du bailleur liés à la gestion des loyers ne peuvent pas être imputés au locataire.</div>
+  <div class="fond"><b>Fondement :</b> Art. R145-35, 4° C. com.</div>
+</div>
+
+<div class="anom non_du ">
+  <div class="tete"><span>Charges de copropriété refacturées au-delà de l&#39;appel du syndic <span class="badge">R20</span></span>
+  <span class="m">20,06 €</span></div>
+  <div class="meta">Exercice 2023</div>
+  <div>Le total des charges de copropriété refacturées dépasse ce que le syndic a appelé au bailleur pour le lot. Montant = dépassement. Refacturé : 1025.18 € ; appelé par le syndic : 1005.12 €.</div>
+  <div class="fond"><b>Fondement :</b> Le locataire ne rembourse que les dépenses réellement exposées par le bailleur (art. 1353 C. civ. ; art. L145-40-2 C. com.). En copropriété, le plafond est le relevé individuel de charges du syndic pour le lot.</div>
+</div>
+
+<div class="anom non_du ">
+  <div class="tete"><span>Honoraires de gestion des loyers refacturés — Honoraires de gestion locative <span class="badge">R05</span></span>
+  <span class="m">353,16 €</span></div>
+  <div class="meta">Exercice 2024 · decompte_2024.pdf, p. 1</div>
+  <div>Les honoraires du bailleur liés à la gestion des loyers ne peuvent pas être imputés au locataire.</div>
+  <div class="fond"><b>Fondement :</b> Art. R145-35, 4° C. com.</div>
+</div>
+
+<div class="anom non_du ">
+  <div class="tete"><span>Impôt dont le bailleur est redevable refacturé — Contribution économique territoriale (CET) <span class="badge">R06</span></span>
+  <span class="m">173,87 €</span></div>
+  <div class="meta">Exercice 2024 · decompte_2024.pdf, p. 1</div>
+  <div>Cet impôt a pour redevable légal le bailleur et ne peut pas être imputé au locataire.</div>
+  <div class="fond"><b>Fondement :</b> Art. R145-35, 3° C. com. (seules la taxe foncière, ses taxes additionnelles et les taxes liées à l&#39;usage du local peuvent être imputées, si le bail le prévoit).</div>
+</div>
+
+
+
+
+
+<h2>Charges non justifiées (1)</h2>
+
+<div class="anom non_justifie ">
+  <div class="tete"><span>Poste facturé sans justificatif — Jardinage <span class="badge">R10</span></span>
+  <span class="m">185,46 €</span></div>
+  <div class="meta">Exercice 2024 · decompte_2024.pdf, p. 1</div>
+  <div>Aucune pièce justificative n&#39;est référencée pour ce poste.</div>
+  <div class="fond"><b>Fondement :</b> Art. R145-36 C. com. ; art. 1353 C. civ. (charge de la preuve sur celui qui réclame).</div>
+</div>
+
+
+
+
+
+<h2>Points ambigus (1)</h2>
+
+<div class="anom ambigu ">
+  <div class="tete"><span>Travaux de vétusté ou de mise en conformité refacturés — Mise en conformité accessibilité PMR <span class="badge">R04</span></span>
+  <span class="m">794,72 €</span></div>
+  <div class="meta">Exercice 2022 · decompte_2022.pdf, p. 1</div>
+  <div>Ces travaux ne peuvent pas être imputés au locataire s&#39;ils relèvent des grosses réparations. À vérifier sur la facture.</div>
+  <div class="fond"><b>Fondement :</b> Art. R145-35, 2° C. com.</div>
+</div>
+
+
+
+
+
+<h2>Données lues</h2>
+<table>
+  <tr><th>Bail signé le</th><td>13/12/2020</td></tr>
+  <tr><th>Surfaces</th><td>210.0 m² sur ? m²</td></tr>
+  <tr><th>Clé de répartition</th><td>tantiemes</td></tr>
+  <tr><th>Inventaire</th><td>Assurance de l&#39;immeuble, Eau des parties communes, Électricité des parties communes, Entretien des espaces verts, Honoraires de syndic / gestion technique de l&#39;immeuble, Taxe sur les bureaux, locaux commerciaux et de stockage (IDF), Taxe d&#39;enlèvement des ordures ménagères</td></tr>
+</table>
+<br>
+<table>
+  <tr><th>Exercice</th><th>Envoyé le</th><th class="n">Quote-parts</th><th class="n">Provisions</th><th class="n">Solde annoncé</th></tr>
+  
+  <tr><td>2022</td><td>09/04/2023</td><td class="n">2 968,54 €</td><td class="n">1 680,00 €</td><td class="n">1 288,54 €</td></tr>
+  
+  <tr><td>2023</td><td>11/05/2024</td><td class="n">2 240,90 €</td><td class="n">1 680,00 €</td><td class="n">560,90 €</td></tr>
+  
+  <tr><td>2024</td><td>05/03/2025</td><td class="n">2 442,91 €</td><td class="n">1 680,00 €</td><td class="n">762,91 €</td></tr>
+  
+</table>
+
+<footer>lawyertool 0.1.0 · règles : lawyertool/regles.yaml</footer>
+</body>
+</html>

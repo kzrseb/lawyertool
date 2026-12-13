@@ -33,6 +33,13 @@
 <h1>Contrôle des charges – {{ d.reference }}</h1>
 <p class="sous">Point de vue : {{ "locataire" if d.partie.value == "locataire" else "bailleur" }} · Analyse du {{ d.date_analyse.strftime("%d/%m/%Y") }} · {{ d.decomptes|length }} exercice(s) analysé(s)</p>
 
+<table class="situation">
+  <tr><th>Immeuble</th><td>{{ sit.propriete }}</td></tr>
+  <tr><th>Bailleur</th><td>{{ sit.perimetre }}</td></tr>
+  <tr><th>Régime du bail</th><td>{{ sit.pinel }} la loi Pinel ({{ sit.pinel_origine }})</td></tr>
+</table>
+{% if sit.manquant %}<p class="alerte">À préciser pour fiabiliser l'analyse : {{ sit.manquant | join(" ; ") }}.</p>{% endif %}
+<br>
 <p class="alerte">Rapport généré automatiquement. Les règles appliquées sont en cours de validation juridique : chaque point doit être vérifié par un avocat avant toute réclamation.</p>
 
 <div class="tuiles">

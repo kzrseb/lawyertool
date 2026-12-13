@@ -1,0 +1,33 @@
+{
+  "scenario": "aleatoire",
+  "type_immeuble": "mono",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R15",
+      "annee": 2024,
+      "categorie": null,
+      "montant": 350.0,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R06",
+      "annee": 2023,
+      "categorie": "impots_bailleur",
+      "montant": 524.35,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R14",
+      "annee": 2024,
+      "categorie": "gardiennage_securite",
+      "montant": 967.91,
+      "type": "ambigu"
+    }
+  ]
+}

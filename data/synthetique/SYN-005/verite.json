@@ -1,5 +1,6 @@
 {
-  "scenario": "ante_pinel",
+  "scenario": "cle_absente",
+  "type_immeuble": "mono",
   "annees_provisions": [
     2022,
     2023,
@@ -8,18 +9,18 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R17",
+      "regle_id": "R11",
       "annee": null,
       "categorie": null,
       "montant": null,
       "type": "ambigu"
     },
     {
-      "regle_id": "R03",
-      "annee": 2024,
-      "categorie": "gros_travaux",
-      "montant": 10189.78,
-      "type": "ambigu"
+      "regle_id": "R10",
+      "annee": 2022,
+      "categorie": "entretien_parties_communes",
+      "montant": 349.59,
+      "type": "non_justifie"
     }
   ]
 }

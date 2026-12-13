@@ -1,0 +1,390 @@
+{
+  "reference": "SYN-030",
+  "partie": "locataire",
+  "date_analyse": "2026-11-15",
+  "bail": {
+    "date_signature": "2019-06-02",
+    "date_dernier_renouvellement": null,
+    "surface_lot_m2": 85.0,
+    "surface_totale_immeuble_m2": 2400.0,
+    "tantiemes_lot": null,
+    "tantiemes_total": null,
+    "regime_propriete": "monopropriete",
+    "perimetre_bailleur": "immeuble_entier",
+    "inventaire": [
+      "ascenseur",
+      "assurance_immeuble",
+      "chauffage_climatisation",
+      "eau",
+      "electricite_parties_communes",
+      "entretien_parties_communes",
+      "gardiennage_securite",
+      "nettoyage_parties_communes",
+      "taxe_bureaux",
+      "teom"
+    ],
+    "clause_generale": false,
+    "cle_repartition": "surface",
+    "provision_trimestrielle": 1820.0,
+    "sources": [
+      {
+        "document": "bail.pdf",
+        "page": 1,
+        "extrait": null
+      }
+    ]
+  },
+  "situation": {
+    "regime_propriete": "inconnu",
+    "perimetre_bailleur": "inconnu",
+    "regime_pinel": "auto",
+    "origine": "extrait"
+  },
+  "decomptes": [
+    {
+      "annee": 2022,
+      "date_envoi": "2023-04-13",
+      "surface_repartition_m2": 2400.0,
+      "charges_syndic_lot": null,
+      "postes": [
+        {
+          "libelle": "Contrat d'entretien ascenseur",
+          "categorie": "ascenseur",
+          "montant_immeuble": 6927.5,
+          "quote_part": 245.35,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0001",
+          "source": null
+        },
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 14809.89,
+          "quote_part": 524.52,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0002",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 40662.67,
+          "quote_part": 1440.14,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0003",
+          "source": null
+        },
+        {
+          "libelle": "Consommation d'eau générale",
+          "categorie": "eau",
+          "montant_immeuble": 3167.93,
+          "quote_part": 112.2,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0004",
+          "source": null
+        },
+        {
+          "libelle": "Éclairage des communs",
+          "categorie": "electricite_parties_communes",
+          "montant_immeuble": 7979.01,
+          "quote_part": 282.59,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0005",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 7029.44,
+          "quote_part": 248.96,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0006",
+          "source": null
+        },
+        {
+          "libelle": "Surveillance et sécurité incendie",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 47691.5,
+          "quote_part": 1689.07,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0007",
+          "source": null
+        },
+        {
+          "libelle": "Nettoyage des parties communes",
+          "categorie": "nettoyage_parties_communes",
+          "montant_immeuble": 38638.91,
+          "quote_part": 1368.46,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0008",
+          "source": null
+        },
+        {
+          "libelle": "Taxe sur les bureaux",
+          "categorie": "taxe_bureaux",
+          "montant_immeuble": 14153.85,
+          "quote_part": 501.28,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0009",
+          "source": null
+        },
+        {
+          "libelle": "TEOM",
+          "categorie": "teom",
+          "montant_immeuble": 19836.36,
+          "quote_part": 702.54,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2022-0010",
+          "source": null
+        }
+      ],
+      "provisions_versees": 7280.0,
+      "solde_annonce": -164.89,
+      "sources": [
+        {
+          "document": "decompte_2022.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    },
+    {
+      "annee": 2023,
+      "date_envoi": "2024-05-19",
+      "surface_repartition_m2": 2400.0,
+      "charges_syndic_lot": null,
+      "postes": [
+        {
+          "libelle": "Contrat d'entretien ascenseur",
+          "categorie": "ascenseur",
+          "montant_immeuble": 7066.07,
+          "quote_part": 250.26,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0011",
+          "source": null
+        },
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 14836.73,
+          "quote_part": 525.47,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0012",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 40885.56,
+          "quote_part": 1448.03,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0013",
+          "source": null
+        },
+        {
+          "libelle": "Consommation d'eau générale",
+          "categorie": "eau",
+          "montant_immeuble": 3210.13,
+          "quote_part": 113.69,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0014",
+          "source": null
+        },
+        {
+          "libelle": "Éclairage des communs",
+          "categorie": "electricite_parties_communes",
+          "montant_immeuble": 8130.21,
+          "quote_part": 287.94,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0015",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 7157.94,
+          "quote_part": 253.51,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0016",
+          "source": null
+        },
+        {
+          "libelle": "Surveillance et sécurité incendie",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 48848.04,
+          "quote_part": 1730.03,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0017",
+          "source": null
+        },
+        {
+          "libelle": "Nettoyage des parties communes",
+          "categorie": "nettoyage_parties_communes",
+          "montant_immeuble": 39435.65,
+          "quote_part": 1396.68,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0018",
+          "source": null
+        },
+        {
+          "libelle": "Taxe sur les bureaux",
+          "categorie": "taxe_bureaux",
+          "montant_immeuble": 14339.53,
+          "quote_part": 507.86,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0019",
+          "source": null
+        },
+        {
+          "libelle": "TEOM",
+          "categorie": "teom",
+          "montant_immeuble": 20322.8,
+          "quote_part": 719.77,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-0020",
+          "source": null
+        },
+        {
+          "libelle": "Frais divers",
+          "categorie": "frais_divers",
+          "montant_immeuble": 6716.64,
+          "quote_part": 237.88,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2023-9526",
+          "source": null
+        }
+      ],
+      "provisions_versees": 7280.0,
+      "solde_annonce": 191.12,
+      "sources": [
+        {
+          "document": "decompte_2023.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    },
+    {
+      "annee": 2024,
+      "date_envoi": "2025-05-17",
+      "surface_repartition_m2": 2400.0,
+      "charges_syndic_lot": null,
+      "postes": [
+        {
+          "libelle": "Contrat d'entretien ascenseur",
+          "categorie": "ascenseur",
+          "montant_immeuble": 7207.41,
+          "quote_part": 255.26,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0021",
+          "source": null
+        },
+        {
+          "libelle": "Assurance multirisque immeuble",
+          "categorie": "assurance_immeuble",
+          "montant_immeuble": 14863.61,
+          "quote_part": 526.42,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0022",
+          "source": null
+        },
+        {
+          "libelle": "Chauffage collectif",
+          "categorie": "chauffage_climatisation",
+          "montant_immeuble": 41109.68,
+          "quote_part": 1455.97,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0023",
+          "source": null
+        },
+        {
+          "libelle": "Consommation d'eau générale",
+          "categorie": "eau",
+          "montant_immeuble": 3252.9,
+          "quote_part": 115.21,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0024",
+          "source": null
+        },
+        {
+          "libelle": "Éclairage des communs",
+          "categorie": "electricite_parties_communes",
+          "montant_immeuble": 8284.27,
+          "quote_part": 293.4,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0025",
+          "source": null
+        },
+        {
+          "libelle": "Menues réparations parties communes",
+          "categorie": "entretien_parties_communes",
+          "montant_immeuble": 7288.78,
+          "quote_part": 296.86,
+          "cle_appliquee": "tantiemes",
+          "justificatif": "FAC-2024-0026",
+          "source": null
+        },
+        {
+          "libelle": "Surveillance et sécurité incendie",
+          "categorie": "gardiennage_securite",
+          "montant_immeuble": 50032.62,
+          "quote_part": 1771.99,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0027",
+          "source": null
+        },
+        {
+          "libelle": "Nettoyage des parties communes",
+          "categorie": "nettoyage_parties_communes",
+          "montant_immeuble": 40248.83,
+          "quote_part": 1425.48,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0028",
+          "source": null
+        },
+        {
+          "libelle": "Taxe sur les bureaux",
+          "categorie": "taxe_bureaux",
+          "montant_immeuble": 14527.65,
+          "quote_part": 514.52,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0029",
+          "source": null
+        },
+        {
+          "libelle": "TEOM",
+          "categorie": "teom",
+          "montant_immeuble": 20821.17,
+          "quote_part": 737.42,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-0030",
+          "source": null
+        },
+        {
+          "libelle": "Travaux de charpente et couverture",
+          "categorie": "gros_travaux",
+          "montant_immeuble": 127643.03,
+          "quote_part": 4520.69,
+          "cle_appliquee": "surface",
+          "justificatif": "FAC-2024-9842",
+          "source": null
+        }
+      ],
+      "provisions_versees": 7280.0,
+      "solde_annonce": 4633.22,
+      "sources": [
+        {
+          "document": "decompte_2024.pdf",
+          "page": 1,
+          "extrait": null
+        }
+      ]
+    }
+  ],
+  "annees_provisions": [
+    2022,
+    2023,
+    2024,
+    2025
+  ]
+}

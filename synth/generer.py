@@ -24,9 +24,19 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from lawyertool.models import Bail, CleRepartition, Decompte, Dossier, PosteCharge, Source
+from lawyertool.models import (
+    Bail, CleRepartition, Decompte, Dossier, PerimetreBailleur, PosteCharge, RegimePropriete, Source,
+)
 
 DATE_ANALYSE = date(2026, 11, 15)
+
+# Trois situations immobilières :
+#   mono            : mono-propriété, le bailleur possède tout l'immeuble (clé surface)
+#   copro_plusieurs : copropriété, le bailleur possède plusieurs lots (clé surface sur ses lots)
+#   copro_lot       : copropriété, le bailleur ne possède que le lot loué (clé tantièmes)
+TYPES = ["mono", "copro_plusieurs", "copro_lot"]
+# Postes qui ne passent pas par le syndic : refacturés à 100 % du montant propre au lot.
+HORS_SYNDIC = {"taxe_fonciere", "teom", "taxe_bureaux", "honoraires_gestion_loyers", "impots_bailleur"}
 ANNEES = [2022, 2023, 2024]
 
 # Libellés réalistes par catégorie (plusieurs variantes pour tester le classement).
@@ -89,8 +99,9 @@ def r2(x: float) -> float:
 
 
 class Fabrique:
-    def __init__(self, ref: str, rng: random.Random):
+    def __init__(self, ref: str, rng: random.Random, type_immeuble: str = "mono"):
         self.ref = ref
+        self.type = type_immeuble
         self.rng = rng
         self.attendu: list[dict] = []
         self.meta = {
@@ -100,13 +111,28 @@ class Fabrique:
             "adresse": f"{rng.randint(2, 120)} rue {rng.choice(['de la République', 'Victor Hugo', 'des Arts', 'du Commerce', 'Pasteur'])}",
         }
         surface_totale = rng.choice([1800, 2400, 3200, 4000, 5500])
+        if type_immeuble == "copro_plusieurs":
+            surface_totale = rng.choice([600, 900, 1200, 1500])  # surface des lots du bailleur
         self.bail = Bail(
             date_signature=date(rng.randint(2015, 2021), rng.randint(1, 12), rng.randint(1, 28)),
             surface_lot_m2=float(rng.choice([85, 120, 150, 210, 320, 400])),
             surface_totale_immeuble_m2=float(surface_totale),
             inventaire=[],
             cle_repartition=CleRepartition.SURFACE,
+            regime_propriete=RegimePropriete.MONOPROPRIETE if type_immeuble == "mono" else RegimePropriete.COPROPRIETE,
+            perimetre_bailleur={
+                "mono": PerimetreBailleur.IMMEUBLE_ENTIER,
+                "copro_plusieurs": PerimetreBailleur.PLUSIEURS_LOTS,
+                "copro_lot": PerimetreBailleur.LOT_UNIQUE,
+            }[type_immeuble],
         )
+        self.lot_numero = rng.randint(3, 60)
+        if type_immeuble == "copro_lot":
+            self.bail.surface_totale_immeuble_m2 = None
+            self.bail.cle_repartition = CleRepartition.TANTIEMES
+            self.bail.tantiemes_lot = float(rng.choice([120, 180, 250, 340, 480]))
+            self.bail.tantiemes_total = 10000.0
+        self.surfacturation: dict[int, float] = {}
         cats = list(LIBELLES)
         rng.shuffle(cats)
         self.categories = sorted(cats[: rng.randint(7, 10)])
@@ -120,22 +146,39 @@ class Fabrique:
 
     # ---------------------------------------------------------- construction normale
     def ratio(self, surface_repartition: float | None = None) -> float:
+        if self.type == "copro_lot":
+            return self.bail.tantiemes_lot / self.bail.tantiemes_total
         return self.bail.surface_lot_m2 / (surface_repartition or self.bail.surface_totale_immeuble_m2)
+
+    def au_lot(self, categorie: str) -> bool:
+        return self.type == "copro_lot" and categorie in HORS_SYNDIC
+
+    def montant_stocke(self, montant: float, categorie: str) -> float:
+        """Montant affiché dans la colonne « montant » : celui du lot pour les postes propres au lot."""
+        return montant * self.ratio() if self.au_lot(categorie) else montant
+
+    def qp(self, montant_stocke: float, categorie: str, surface_repartition: float | None = None) -> float:
+        return montant_stocke if self.au_lot(categorie) else montant_stocke * self.ratio(surface_repartition)
+
+    def cle(self, categorie: str) -> CleRepartition:
+        if self.type == "copro_lot":
+            return CleRepartition.LOT if categorie in HORS_SYNDIC else CleRepartition.TANTIEMES
+        return CleRepartition.SURFACE
 
     def construire(self):
         n = 0
         for annee in ANNEES:
             postes = []
             for c in self.categories:
-                montant = self.base[c] * (1 + self.croissance[c]) ** (annee - ANNEES[0])
+                montant = r2(self.montant_stocke(self.base[c] * (1 + self.croissance[c]) ** (annee - ANNEES[0]), c))
                 n += 1
                 postes.append(
                     PosteCharge(
                         libelle=self.libelles[c],
                         categorie=c,
-                        montant_immeuble=r2(montant),
-                        quote_part=r2(montant * self.ratio()),
-                        cle_appliquee=CleRepartition.SURFACE,
+                        montant_immeuble=montant,
+                        quote_part=r2(self.qp(montant, c)),
+                        cle_appliquee=self.cle(c),
                         justificatif=f"FAC-{annee}-{n:04d}",
                     )
                 )
@@ -152,6 +195,11 @@ class Fabrique:
         for d in self.decomptes.values():
             d.provisions_versees = r2(self.bail.provision_trimestrielle * 4)
             d.solde_annonce = r2(d.total_quote_parts - d.provisions_versees + self.erreurs_solde.get(d.annee, 0))
+            if self.type == "copro_lot":
+                d.charges_syndic_lot = r2(
+                    sum(p.quote_part for p in d.postes if p.categorie not in HORS_SYNDIC)
+                    - self.surfacturation.get(d.annee, 0)
+                )
         for att in self.attendu:  # montants calculés après toutes les injections
             if callable(att["montant"]):
                 att["montant"] = r2(att["montant"]())
@@ -164,9 +212,10 @@ class Fabrique:
 
     # ---------------------------------------------------------- injecteurs
     def _ajouter_poste(self, annee, libelle, categorie, montant_immeuble, justificatif=True):
+        montant = r2(self.montant_stocke(montant_immeuble, categorie))
         p = PosteCharge(
-            libelle=libelle, categorie=categorie, montant_immeuble=r2(montant_immeuble),
-            quote_part=r2(montant_immeuble * self.ratio()), cle_appliquee=CleRepartition.SURFACE,
+            libelle=libelle, categorie=categorie, montant_immeuble=montant,
+            quote_part=r2(self.qp(montant, categorie)), cle_appliquee=self.cle(categorie),
             justificatif=f"FAC-{annee}-9{self.rng.randint(100, 999)}" if justificatif else None,
         )
         self.decomptes[annee].postes.append(p)
@@ -221,7 +270,7 @@ class Fabrique:
         p = self.rng.choice(self.decomptes[a].postes[: len(self.categories)])
         prec = next(q for q in self.decomptes[a - 1].postes if q.categorie == p.categorie)
         p.montant_immeuble = r2(p.montant_immeuble * 1.45)
-        p.quote_part = r2(p.montant_immeuble * self.ratio())
+        p.quote_part = r2(self.qp(p.montant_immeuble, p.categorie))
         self.attendre("R14", a, p.categorie, p.quote_part - prec.quote_part, "ambigu")
 
     def inj_vacants(self):
@@ -232,7 +281,7 @@ class Fabrique:
         for p in d.postes:
             if p.categorie in self.categories:
                 juste = p.quote_part
-                p.quote_part = r2(p.montant_immeuble * self.ratio(d.surface_repartition_m2))
+                p.quote_part = r2(self.qp(p.montant_immeuble, p.categorie, d.surface_repartition_m2))
                 exces += p.quote_part - juste
         self.attendre("R07", a, "locaux_vacants", exces, "non_du")
 
@@ -259,10 +308,34 @@ class Fabrique:
         self.erreurs_solde[a] = 350.0
         self.attendre("R15", a, None, 350.0, "non_du")
 
+    def inj_surfacturation(self):
+        """Copropriété, lot unique : un poste refacturé plus cher que l'appel du syndic."""
+        a = self.rng.choice(ANNEES)
+        p = self.rng.choice([q for q in self.decomptes[a].postes[: len(self.categories)] if q.categorie not in HORS_SYNDIC])
+        delta = r2(p.quote_part * 0.12)
+        p.quote_part = r2(p.quote_part + delta)
+        self.surfacturation[a] = delta
+        self.attendre("R20", a, None, delta, "non_du")
+
+    def inj_fonds_travaux(self):
+        a = self.rng.choice(ANNEES)
+        p = self._ajouter_poste(a, "Cotisation au fonds de travaux (loi ALUR)", "fonds_travaux",
+                                self.rng.uniform(6000, 20000))
+        self.attendre("R21", a, "fonds_travaux", p.quote_part, "ambigu")
+
     INJECTEURS = [
         "gros_travaux", "honoraires_gestion", "impot_bailleur", "vetuste", "divers", "hors_inventaire",
         "sans_justificatif", "hausse", "vacants", "cle_changee", "retard", "sans_regularisation", "solde_errone",
+        "surfacturation", "fonds_travaux",
     ]
+    INTERDITS_PAR_TYPE = {
+        "mono": {"surfacturation", "fonds_travaux"},
+        "copro_plusieurs": {"surfacturation"},
+        "copro_lot": {"vacants", "cle_changee"},
+    }
+
+    def injecteurs_possibles(self) -> list[str]:
+        return [n for n in self.INJECTEURS if n not in self.INTERDITS_PAR_TYPE[self.type]]
 
     # ---------------------------------------------------------- scénarios entiers
     def scen_clause_generale(self):
@@ -276,6 +349,14 @@ class Fabrique:
     def scen_cle_absente(self):
         self.bail.cle_repartition = CleRepartition.NON_PRECISEE
         self.attendre("R11", type_="ambigu")
+
+    def scen_cle_chiffre_affaires(self):
+        """Plusieurs locataires, mais clé au chiffre d'affaires au lieu de la surface exploitée."""
+        self.bail.cle_repartition = CleRepartition.CHIFFRE_AFFAIRES
+        for d in self.decomptes.values():
+            for p in d.postes:
+                p.cle_appliquee = CleRepartition.CHIFFRE_AFFAIRES
+        self.attendre("R19", type_="ambigu")
 
     def scen_ante_pinel(self):
         self.bail.date_signature = date(2011, 4, 1)
@@ -314,8 +395,8 @@ def pdf_bail(f: Fabrique, chemin: Path):
            f"et <b>{m['locataire']}</b>, ci-après « le Preneur »."),
         _p(f"Fait à {m['ville']}, le {b.date_signature:%d/%m/%Y}."),
         _p("ARTICLE 1 – DÉSIGNATION", "Heading3"),
-        _p(f"Local commercial situé {m['adresse']}, {m['ville']}, d'une surface exploitée de "
-           f"{b.surface_lot_m2:g} m², dépendant d'un immeuble d'une surface totale de {b.surface_totale_immeuble_m2:g} m²."),
+        _p(f"Local commercial situé {m['adresse']}, {m['ville']}, d'une surface exploitée de {b.surface_lot_m2:g} m²."),
+        _p(designation_situation(f)),
         _p("ARTICLE 2 – DURÉE", "Heading3"),
         _p("Le bail est consenti pour une durée de neuf années entières et consécutives."),
         _p("ARTICLE 3 – LOYER", "Heading3"),
@@ -332,14 +413,34 @@ def pdf_bail(f: Fabrique, chemin: Path):
             el.append(_p(f"- {LIBELLE_CLAUSE[c]} ;"))
         el.append(_p("Toute autre charge reste à la charge exclusive du Bailleur."))
     if b.cle_repartition == CleRepartition.SURFACE:
+        base = "des lots du Bailleur" if f.type == "copro_plusieurs" else "de l'immeuble"
         el.append(_p(f"Répartition : les charges communes sont réparties au prorata de la surface exploitée "
-                     f"par le Preneur ({b.surface_lot_m2:g} m²) rapportée à la surface totale de l'immeuble "
+                     f"par le Preneur ({b.surface_lot_m2:g} m²) rapportée à la surface totale {base} "
                      f"({b.surface_totale_immeuble_m2:g} m²)."))
+    elif b.cle_repartition == CleRepartition.TANTIEMES:
+        el.append(_p(f"Répartition : les charges de copropriété sont refacturées selon les tantièmes du lot "
+                     f"({b.tantiemes_lot:g}/{b.tantiemes_total:g}èmes) ; les impôts et taxes propres au lot "
+                     "sont refacturés en totalité."))
+    elif b.cle_repartition == CleRepartition.CHIFFRE_AFFAIRES:
+        el.append(_p("Répartition : les charges communes sont réparties entre les locataires au prorata "
+                     "du chiffre d'affaires réalisé par chacun."))
     el.append(_p(f"Le Preneur versera une provision trimestrielle sur charges de {eur(b.provision_trimestrielle)}, "
                  "régularisée chaque année au vu de l'état récapitulatif annuel."))
     el.append(_p("ARTICLE 5 – TRAVAUX", "Heading3"))
     el.append(_p("Les grosses réparations visées à l'article 606 du Code civil demeurent à la charge du Bailleur."))
     SimpleDocTemplate(str(chemin), pagesize=A4, title="Bail commercial").build(el)
+
+
+def designation_situation(f: Fabrique) -> str:
+    b = f.bail
+    if f.type == "mono":
+        return (f"Le Bailleur est seul propriétaire de l'ensemble de l'immeuble, d'une surface totale de "
+                f"{b.surface_totale_immeuble_m2:g} m², qu'il donne à bail à plusieurs locataires.")
+    if f.type == "copro_plusieurs":
+        return (f"L'immeuble est soumis au statut de la copropriété. Le Bailleur y est propriétaire de plusieurs "
+                f"lots, d'une surface totale de {b.surface_totale_immeuble_m2:g} m², dont le lot n° {f.lot_numero} loué au Preneur.")
+    return (f"L'immeuble est soumis au statut de la copropriété. Le Bailleur est propriétaire du seul lot loué "
+            f"(lot n° {f.lot_numero}, représentant {b.tantiemes_lot:g}/{b.tantiemes_total:g}èmes des parties communes générales).")
 
 
 def pdf_decompte(f: Fabrique, d: Decompte, chemin: Path):
@@ -361,8 +462,12 @@ def pdf_decompte(f: Fabrique, d: Decompte, chemin: Path):
         _p(f"Bailleur : {m['bailleur']} — Preneur : {m['locataire']}"),
         _p(f"Immeuble : {m['adresse']}, {m['ville']}"),
         _p(f"Établi le {d.date_envoi:%d/%m/%Y}"),
-        _p(f"Surface de répartition : {d.surface_repartition_m2:g} m² — Surface du lot : {f.bail.surface_lot_m2:g} m²"),
+        _p(f"Surface de répartition : {d.surface_repartition_m2:g} m² — Surface du lot : {f.bail.surface_lot_m2:g} m²"
+           if d.surface_repartition_m2 else
+           f"Lot n° {f.lot_numero} — {f.bail.tantiemes_lot:g}/{f.bail.tantiemes_total:g}èmes"),
         Spacer(1, 0.4 * cm), t, Spacer(1, 0.4 * cm),
+        *([_p(f"Charges appelées par le syndic pour le lot : {eur(d.charges_syndic_lot)}")]
+          if d.charges_syndic_lot is not None else []),
         _p(f"Total quote-part : {eur(d.total_quote_parts)}"),
         _p(f"Provisions versées : {eur(d.provisions_versees)}"),
         _p(f"{libelle_solde} : {eur(abs(solde))}"),
@@ -379,12 +484,17 @@ def generer(sortie: Path, nombre: int, graine: int) -> list[str]:
         shutil.rmtree(sortie)
     sortie.mkdir(parents=True)
     refs = []
-    scenarios = ["propre", "propre", "clause_generale", "cle_absente", "ante_pinel"]
+    # (scénario, type d'immeuble) des premiers dossiers ; ensuite tirage aléatoire.
+    scenarios = [
+        ("propre", "mono"), ("propre", "copro_plusieurs"), ("propre", "copro_lot"),
+        ("clause_generale", "mono"), ("cle_absente", "mono"), ("ante_pinel", "mono"),
+        ("cle_chiffre_affaires", "copro_plusieurs"), ("ante_pinel", "copro_lot"),
+    ]
     for i in range(nombre):
         ref = f"SYN-{i + 1:03d}"
-        f = Fabrique(ref, rng)
+        scen, type_immeuble = scenarios[i] if i < len(scenarios) else ("aleatoire", rng.choice(TYPES))
+        f = Fabrique(ref, rng, type_immeuble)
         f.construire()
-        scen = scenarios[i] if i < len(scenarios) else "aleatoire"
         if scen == "clause_generale":
             f.scen_clause_generale()
         elif scen == "cle_absente":
@@ -394,10 +504,12 @@ def generer(sortie: Path, nombre: int, graine: int) -> list[str]:
             f.scen_ante_pinel()
             f.inj_gros_travaux()  # attendu rétrogradé en « ambigu »
             f.attendu[-1]["type"] = "ambigu"
+        elif scen == "cle_chiffre_affaires":
+            f.scen_cle_chiffre_affaires()
         elif scen == "aleatoire":
-            choix = rng.sample(Fabrique.INJECTEURS, rng.randint(2, 5))
-            # Ces trois injections modifient les mêmes quote-parts : une seule à la fois.
-            exclusifs = [n for n in choix if n in ("vacants", "hausse", "cle_changee")]
+            choix = rng.sample(f.injecteurs_possibles(), rng.randint(2, 5))
+            # Ces injections modifient les mêmes quote-parts : une seule à la fois.
+            exclusifs = [n for n in choix if n in ("vacants", "hausse", "cle_changee", "surfacturation")]
             choix = [n for n in choix if n not in exclusifs[1:]]
             for nom in choix:
                 getattr(f, f"inj_{nom}")()
@@ -409,7 +521,7 @@ def generer(sortie: Path, nombre: int, graine: int) -> list[str]:
         for d in dossier.decomptes:
             pdf_decompte(f, d, rep / f"decompte_{d.annee}.pdf")
         (rep / "dossier.json").write_text(dossier.model_dump_json(indent=2), encoding="utf-8")
-        verite = {"scenario": scen, "annees_provisions": dossier.annees_provisions,
+        verite = {"scenario": scen, "type_immeuble": type_immeuble, "annees_provisions": dossier.annees_provisions,
                   "date_analyse": DATE_ANALYSE.isoformat(), "attendu": f.attendu}
         (rep / "verite.json").write_text(json.dumps(verite, indent=2, ensure_ascii=False), encoding="utf-8")
         refs.append(ref)

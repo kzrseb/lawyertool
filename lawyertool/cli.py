@@ -10,9 +10,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from .models import Partie
+from .models import Partie, PerimetreBailleur, RegimePinel, RegimePropriete, Situation
 from .rapport import ecrire, eur
-from .regles import analyser, totaux
+from .regles import analyser, situation_effective, totaux
 
 
 def _annees(s: str | None) -> list[int] | None:
@@ -35,6 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--extracteur", choices=["heuristique", "ia"], default="heuristique")
     a.add_argument("--annees-provisions", help="Années où des provisions ont été payées, ex. 2021-2025")
     a.add_argument("--date-analyse", type=date.fromisoformat)
+    g = a.add_argument_group("situation (l'emporte sur ce qui est lu dans le bail)")
+    g.add_argument("--propriete", choices=["copropriete", "monopropriete"],
+                   help="Immeuble en copropriété ou en mono-propriété")
+    g.add_argument("--perimetre", choices=["lot_unique", "plusieurs_lots", "immeuble_entier"],
+                   help="Le bailleur possède : uniquement les locaux loués, plusieurs lots, ou tout l'immeuble")
+    g.add_argument("--pinel", choices=["avant", "apres"],
+                   help="Bail signé (ou renouvelé) avant ou après la loi Pinel ; par défaut déduit des dates")
 
     e = sub.add_parser("evaluer", help="Mesurer la qualité sur des dossiers synthétiques")
     e.add_argument("racine", type=Path)
@@ -47,13 +54,25 @@ def main(argv: list[str] | None = None) -> int:
             from .extract.ia import extraire_dossier
         else:
             from .extract.heuristique import extraire_dossier
+        declare = any((args.propriete, args.perimetre, args.pinel))
+        situation = Situation(
+            regime_propriete=RegimePropriete(args.propriete or "inconnu"),
+            perimetre_bailleur=PerimetreBailleur(args.perimetre or "inconnu"),
+            regime_pinel=RegimePinel(args.pinel or "auto"),
+            origine="declare" if declare else "extrait",
+        )
         dossier = extraire_dossier(
             args.repertoire, partie=Partie(args.partie),
             annees_provisions=_annees(args.annees_provisions), date_analyse=args.date_analyse,
+            situation=situation,
         )
         anomalies = analyser(dossier)
         t = totaux(anomalies)
-        print(f"{dossier.reference} : {len(anomalies)} anomalie(s)")
+        sit = situation_effective(dossier)
+        print(f"{dossier.reference} : {sit['propriete']} · {sit['perimetre']} · bail {sit['pinel']} Pinel")
+        for q in sit["manquant"]:
+            print(f"  ! à préciser : {q}")
+        print(f"{len(anomalies)} anomalie(s)")
         print(f"  non dû       : {eur(t['non_du'])}")
         print(f"  non justifié : {eur(t['non_justifie'])}")
         print(f"  ambigu       : {eur(t['ambigu'])}")

@@ -37,6 +37,21 @@ lawyertool analyser data/synthetique/SYN-020 --annees-provisions 2022-2025 -o ra
 
 Options : `--partie bailleur` (le total devient un « risque »), `--extracteur ia` pour de vrais documents.
 
+### Les trois données de situation
+
+Elles changent les règles applicables. L'outil essaie de les lire dans le bail ; une valeur
+déclarée en option l'emporte toujours. Si elles manquent, le rapport le signale.
+
+| Option | Valeurs | Effet |
+|---|---|---|
+| `--propriete` | `copropriete`, `monopropriete` | Copropriété : contrôle du plafond « appel du syndic » (R20), fonds de travaux (R21). Mono-propriété : le bailleur possède forcément tout l'immeuble. |
+| `--perimetre` | `lot_unique`, `plusieurs_lots`, `immeuble_entier` | Plusieurs locataires : répartition à la surface exploitée exigée (R19), contrôle des locaux vacants (R07). Lot unique : pas de vacance à contrôler, plafond syndic. |
+| `--pinel` | `avant`, `apres` | Avant : interdictions de R145-35 rétrogradées en « ambigu », pas de contrôle du 30 septembre ni de la clé surface. Par défaut : déduit des dates de signature / renouvellement. |
+
+```bash
+lawyertool analyser mon_dossier/ --propriete copropriete --perimetre lot_unique --pinel apres -o rapport.html
+```
+
 Mesurer la qualité sur les dossiers fictifs :
 
 ```bash
@@ -51,12 +66,15 @@ Aucun dossier client n'est utilisé. `synth/generer.py` fabrique des dossiers **
 adresses et montants inventés) dans lesquels des erreurs connues sont glissées volontairement.
 Chaque dossier contient `verite.json`, la liste des anomalies que l'outil doit trouver.
 
-Résultats actuels (20 dossiers, 94 anomalies attendues) :
+Les dossiers couvrent les trois situations : mono-propriété, copropriété avec plusieurs lots du
+bailleur, copropriété avec le seul lot loué ; baux avant et après Pinel.
+
+Résultats actuels (30 dossiers, 154 anomalies attendues ; idem sur 4 × 50 dossiers tirés au hasard) :
 
 | Mode | Trouvées | Fausses alertes | Montants faux |
 |---|---|---|---|
-| Moteur seul (`structure`) | 94/94 | 0 | 0 |
-| PDF → extraction sans IA → moteur | 94/94 | 0 | 0 |
+| Moteur seul (`structure`) | 154/154 | 0 | 0 |
+| PDF → extraction sans IA → moteur | 154/154 | 0 | 0 |
 
 Ces chiffres valident la logique, **pas la robustesse sur de vrais documents** : l'extracteur sans IA
 est calibré sur le format des dossiers fictifs. Les vrais dossiers passeront par l'extracteur IA.
@@ -80,5 +98,5 @@ lawyertool/
   evaluation.py     comparaison avec verite.json
 synth/generer.py    générateur de dossiers fictifs
 tests/              tests unitaires et bout en bout
-docs/               note pour l'avocat, exemple de rapport
+docs/               note pour l'avocat, exemples de rapports
 ```

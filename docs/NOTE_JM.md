@@ -1,6 +1,6 @@
 # Note pour JM — règles à valider
 
-Les 18 règles sont dans `lawyertool/regles.yaml`. Les textes ont été rédigés **sans accès à Légifrance**
+Les 21 règles sont dans `lawyertool/regles.yaml`. Les textes ont été rédigés **sans accès à Légifrance**
 depuis l'environnement de développement : chaque référence est à vérifier.
 
 Pour chaque règle, il suffit de dire : **valide / à corriger (comment) / à supprimer**.
@@ -25,6 +25,20 @@ Pour chaque règle, il suffit de dire : **valide / à corriger (comment) / à su
 | R16 | Poste au libellé vague | ambigu | L145-40-2 |
 | R17 | Bail antérieur au 5/11/2014 non renouvelé | ambigu | loi Pinel + décret 2014-1317 |
 | R18 | Prescription 5 ans | — | 2224 C. civ., L110-4 C. com. |
+| R19 | Plusieurs locataires, clé ≠ surface exploitée | ambigu | L145-40-2 al. 3 |
+| R20 | Copropriété, lot unique : refacturé > appel du syndic | non dû | dépenses réellement exposées |
+| R21 | Cotisation fonds de travaux (ALUR) refacturée | ambigu | art. 14-2 loi 1965, R145-35 1° |
+
+## Situation du dossier : ce qui change selon les trois données
+
+| Donnée | Valeur | Conséquence dans l'outil |
+|---|---|---|
+| Propriété | copropriété | R20 (plafond = relevé individuel du syndic) si lot unique ; R21 fonds de travaux |
+| Propriété | mono-propriété | le bailleur est réputé propriétaire de tout l'immeuble |
+| Bailleur | seul lot loué | pas de contrôle des vacants (R07) ni de la clé surface (R19) ; R11 en gravité basse |
+| Bailleur | plusieurs lots / tout l'immeuble | R07 vacants, R19 clé surface exploitée |
+| Pinel | avant | R03-R07 rétrogradés en « ambigu » ; R08 et R19 désactivés ; R02 maintenu (interprétation stricte des clauses) |
+| Pinel | après | toutes les règles |
 
 ## Questions ouvertes
 
@@ -37,4 +51,11 @@ Pour chaque règle, il suffit de dire : **valide / à corriger (comment) / à su
 5. **Seuil de hausse (R14)** : 25 % par défaut. Quel seuil lui paraît utile ?
 6. **Taxe foncière** : refacturable seulement si le bail la cite expressément — confirmer.
 7. **Honoraires de syndic** : refacturables s'ils sont à l'inventaire, hors part « gestion locative » ?
-8. **Règles manquantes** : quelles vérifications fait-il à la main qui ne sont pas dans la liste ?
+8. **Copropriété, lot unique** : le plafond « ce que le syndic a appelé » (R20) est-il le bon contrôle ?
+   Quels postes du relevé du syndic sont, selon lui, jamais refacturables (ex. honoraires de syndic pour
+   travaux, frais de contentieux du syndicat) ?
+9. **Fonds de travaux (R21)** : non dû d'office, ou ambigu ?
+10. **Avant Pinel** : quelles règles garder ? L'outil garde R02 (clause expresse), R09, R10, R12, R15 ;
+    il rétrograde R03-R07 et supprime R08, R19. D'accord ?
+11. **Pinel** : retenir la date du décret (5/11/2014) pour tout, ou 1/09/2014 pour l'art. L145-40-2 ?
+12. **Règles manquantes** : quelles vérifications fait-il à la main qui ne sont pas dans la liste ?

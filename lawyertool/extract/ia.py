@@ -17,12 +17,15 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from ..models import Bail, CleRepartition, Decompte, Dossier, Partie, PosteCharge, Source
+from ..models import (
+    Bail, CleRepartition, Decompte, Dossier, Partie, PerimetreBailleur, PosteCharge, RegimePropriete,
+    Situation, Source,
+)
 from ..regles import taxonomie
 
 MODELE = "claude-opus-5-5"
 
-Cle = Literal["surface", "tantiemes", "chiffre_affaires", "usage", "forfait", "non_precisee"]
+Cle = Literal["surface", "tantiemes", "chiffre_affaires", "usage", "forfait", "lot", "non_precisee"]
 
 
 class ExtractionBail(BaseModel):
@@ -30,7 +33,14 @@ class ExtractionBail(BaseModel):
     date_signature: str = Field(description="AAAA-MM-JJ")
     date_dernier_renouvellement: str | None = Field(description="AAAA-MM-JJ ou null")
     surface_lot_m2: float | None
-    surface_totale_immeuble_m2: float | None
+    surface_totale_immeuble_m2: float | None = Field(
+        description="Surface servant de base à la répartition (immeuble, ou ensemble des lots du bailleur)")
+    tantiemes_lot: float | None
+    tantiemes_total: float | None
+    regime_propriete: Literal["copropriete", "monopropriete", "inconnu"] = Field(
+        description="Immeuble soumis au statut de la copropriété, ou appartenant à un propriétaire unique")
+    perimetre_bailleur: Literal["lot_unique", "plusieurs_lots", "immeuble_entier", "inconnu"] = Field(
+        description="Ce que le bailleur possède dans l'immeuble, s'il est indiqué")
     inventaire: list[str] = Field(description="Codes de catégories que le bail met EXPRESSÉMENT à la charge du preneur")
     clause_generale: bool = Field(description="Le bail contient une formule générale type « toutes charges »")
     cle_repartition: Cle
@@ -54,6 +64,8 @@ class ExtractionDecompte(BaseModel):
     annee: int
     date_envoi: str | None = Field(description="AAAA-MM-JJ ou null")
     surface_repartition_m2: float | None
+    charges_syndic_lot: float | None = Field(
+        description="Copropriété : total appelé par le syndic pour le lot, s'il figure au document")
     postes: list[ExtractionPoste]
     provisions_versees: float | None
     solde_annonce: float | None = Field(description="Positif si le preneur doit payer, négatif s'il est remboursé")
@@ -118,6 +130,7 @@ def extraire_dossier(
     partie: Partie = Partie.LOCATAIRE,
     annees_provisions: list[int] | None = None,
     date_analyse: date | None = None,
+    situation: Situation | None = None,
 ) -> Dossier:
     client = _client()
     codes = set(taxonomie())
@@ -134,6 +147,10 @@ def extraire_dossier(
                 date_dernier_renouvellement=_d(e.date_dernier_renouvellement),
                 surface_lot_m2=e.surface_lot_m2,
                 surface_totale_immeuble_m2=e.surface_totale_immeuble_m2,
+                tantiemes_lot=e.tantiemes_lot,
+                tantiemes_total=e.tantiemes_total,
+                regime_propriete=RegimePropriete(e.regime_propriete),
+                perimetre_bailleur=PerimetreBailleur(e.perimetre_bailleur),
                 inventaire=[c for c in e.inventaire if c in codes],
                 clause_generale=e.clause_generale,
                 cle_repartition=CleRepartition(e.cle_repartition),
@@ -149,6 +166,7 @@ def extraire_dossier(
                 annee=e.annee,
                 date_envoi=_d(e.date_envoi),
                 surface_repartition_m2=e.surface_repartition_m2,
+                charges_syndic_lot=e.charges_syndic_lot,
                 provisions_versees=e.provisions_versees,
                 solde_annonce=e.solde_annonce,
                 sources=[Source(document=pdf.name)],
@@ -168,5 +186,6 @@ def extraire_dossier(
     kw = {"date_analyse": date_analyse} if date_analyse else {}
     return Dossier(
         reference=reference or repertoire.name, partie=partie, bail=bail, decomptes=decomptes,
-        annees_provisions=annees_provisions or [d.annee for d in decomptes], **kw,
+        annees_provisions=annees_provisions or [d.annee for d in decomptes],
+        situation=situation or Situation(), **kw,
     )

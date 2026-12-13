@@ -14,10 +14,17 @@ from typing import Callable, Iterator
 
 import yaml
 
-from .models import Anomalie, CleRepartition, Decompte, Dossier, PosteCharge, TypeAnomalie
+from .models import (
+    Anomalie, CleRepartition, Decompte, Dossier, PerimetreBailleur, PosteCharge, RegimePinel,
+    RegimePropriete, TypeAnomalie,
+)
 
 # Règles fondées sur l'art. R145-35 : rétrogradées en « ambigu » si le bail est antérieur à Pinel.
 REGLES_R145_35 = {"R03", "R05", "R06", "R07"}
+# Règles issues du régime Pinel qui n'ont pas d'équivalent avant : supprimées si bail antérieur.
+REGLES_PINEL_SEULEMENT = {"R08", "R19"}
+# Postes qui ne transitent pas par le syndic (impôts du lot, frais propres au bailleur).
+HORS_SYNDIC = {"taxe_fonciere", "teom", "taxe_bureaux", "honoraires_gestion_loyers", "impots_bailleur"}
 CATEGORIE_VERS_REGLE_INTERDITE = {
     "gros_travaux": "R03",
     "impots_bailleur": "R06",
@@ -67,13 +74,36 @@ def _poste_kw(d: Decompte, p: PosteCharge) -> dict:
 
 
 def quote_part_selon_bail(ctx: Contexte, p: PosteCharge) -> float | None:
-    """Quote-part théorique avec la clé surface du bail, sur la surface TOTALE de l'immeuble."""
+    """Quote-part théorique selon la clé du bail (surface totale ou tantièmes)."""
     b = ctx.dossier.bail
-    if b.cle_repartition != CleRepartition.SURFACE or p.montant_immeuble is None:
+    if p.montant_immeuble is None:
         return None
-    if not b.surface_lot_m2 or not b.surface_totale_immeuble_m2:
-        return None
-    return p.montant_immeuble * b.surface_lot_m2 / b.surface_totale_immeuble_m2
+    if b.cle_repartition == CleRepartition.SURFACE and b.surface_lot_m2 and b.surface_totale_immeuble_m2:
+        return p.montant_immeuble * b.surface_lot_m2 / b.surface_totale_immeuble_m2
+    if b.cle_repartition == CleRepartition.TANTIEMES and b.tantiemes_lot and b.tantiemes_total:
+        return p.montant_immeuble * b.tantiemes_lot / b.tantiemes_total
+    return None
+
+
+# ---------------------------------------------------------------- situation
+
+
+def propriete(ctx: Contexte) -> RegimePropriete:
+    s = ctx.dossier.situation.regime_propriete
+    return s if s != RegimePropriete.INCONNU else ctx.dossier.bail.regime_propriete
+
+
+def perimetre(ctx: Contexte) -> PerimetreBailleur:
+    s = ctx.dossier.situation.perimetre_bailleur
+    p = s if s != PerimetreBailleur.INCONNU else ctx.dossier.bail.perimetre_bailleur
+    if p == PerimetreBailleur.INCONNU and propriete(ctx) == RegimePropriete.MONOPROPRIETE:
+        # Mono-propriété = un seul propriétaire pour tout l'immeuble.
+        return PerimetreBailleur.IMMEUBLE_ENTIER
+    return p
+
+
+def plusieurs_locataires(ctx: Contexte) -> bool:
+    return perimetre(ctx) in (PerimetreBailleur.PLUSIEURS_LOTS, PerimetreBailleur.IMMEUBLE_ENTIER)
 
 
 # ---------------------------------------------------------------- règles bail
@@ -86,16 +116,53 @@ def r01_inventaire(ctx: Contexte) -> Iterator[Anomalie]:
 
 
 def r11_cle_absente(ctx: Contexte) -> Iterator[Anomalie]:
-    if ctx.dossier.bail.cle_repartition == CleRepartition.NON_PRECISEE:
-        yield ctx.anomalie("R11")
+    if ctx.dossier.bail.cle_repartition != CleRepartition.NON_PRECISEE:
+        return
+    a = ctx.anomalie("R11")
+    if perimetre(ctx) == PerimetreBailleur.LOT_UNIQUE:
+        a.gravite = "basse"
+        a.explication = ("Le bailleur ne possède que le lot loué : la répartition entre locataires ne se pose pas, "
+                         "mais le bail devrait préciser la base (quote-part de copropriété du lot, tantièmes).")
+    yield a
+
+
+def r19_cle_surface(ctx: Contexte) -> Iterator[Anomalie]:
+    cle = ctx.dossier.bail.cle_repartition
+    if plusieurs_locataires(ctx) and cle not in (CleRepartition.SURFACE, CleRepartition.NON_PRECISEE):
+        yield ctx.anomalie(
+            "R19", explication=ctx.regles["R19"]["explication"] + f" Clé prévue : {cle.value}."
+        )
+
+
+def r20_plafond_syndic(ctx: Contexte) -> Iterator[Anomalie]:
+    if propriete(ctx) != RegimePropriete.COPROPRIETE or perimetre(ctx) != PerimetreBailleur.LOT_UNIQUE:
+        return
+    for d in ctx.dossier.decomptes:
+        if d.charges_syndic_lot is None:
+            continue
+        refacture = sum(p.quote_part for p in d.postes
+                        if p.categorie not in HORS_SYNDIC and p.cle_appliquee != CleRepartition.LOT)
+        depassement = refacture - d.charges_syndic_lot
+        if depassement > ctx.tol:
+            yield ctx.anomalie(
+                "R20", annee=d.annee, montant=depassement,
+                explication=ctx.regles["R20"]["explication"]
+                + f" Refacturé : {refacture:.2f} € ; appelé par le syndic : {d.charges_syndic_lot:.2f} €.",
+            )
 
 
 def r17_regime(ctx: Contexte) -> Iterator[Anomalie]:
     if not regime_pinel(ctx):
-        yield ctx.anomalie("R17")
+        a = ctx.anomalie("R17")
+        if ctx.dossier.situation.regime_pinel == RegimePinel.AVANT:
+            a.explication = a.explication.replace("Le bail a été conclu", "Selon la déclaration, le bail a été conclu")
+        yield a
 
 
 def regime_pinel(ctx: Contexte) -> bool:
+    declare = ctx.dossier.situation.regime_pinel
+    if declare != RegimePinel.AUTO:
+        return declare == RegimePinel.APRES
     b = ctx.dossier.bail
     seuil = ctx.params["date_regime_pinel"]
     if isinstance(seuil, str):
@@ -121,6 +188,8 @@ def r_postes(ctx: Contexte) -> Iterator[Anomalie]:
                 yield ctx.anomalie(regle, montant=p.quote_part, **kw)
             elif p.categorie == "travaux_vetuste_conformite":
                 yield ctx.anomalie("R04", montant=p.quote_part, **kw)
+            elif p.categorie == "fonds_travaux":
+                yield ctx.anomalie("R21", montant=p.quote_part, **kw)
             elif cat is None or p.categorie == "frais_divers":
                 yield ctx.anomalie("R16", montant=p.quote_part, **kw)
             elif p.categorie not in b.inventaire:
@@ -137,12 +206,10 @@ def r_postes(ctx: Contexte) -> Iterator[Anomalie]:
             # Clé appliquée différente de celle du bail
             if (
                 b.cle_repartition != CleRepartition.NON_PRECISEE
-                and p.cle_appliquee != CleRepartition.NON_PRECISEE
+                and p.cle_appliquee not in (CleRepartition.NON_PRECISEE, CleRepartition.LOT)
                 and p.cle_appliquee != b.cle_repartition
             ):
-                attendu = None
-                if p.montant_immeuble is not None and b.cle_repartition == CleRepartition.SURFACE:
-                    attendu = quote_part_selon_bail(ctx, p)
+                attendu = quote_part_selon_bail(ctx, p)
                 ecart = (p.quote_part - attendu) if attendu is not None else 0.0
                 yield ctx.anomalie("R12", montant=ecart, **kw)
 
@@ -151,6 +218,8 @@ def r07_vacants(ctx: Contexte) -> Iterator[Anomalie]:
     b = ctx.dossier.bail
     if not b.surface_totale_immeuble_m2 or b.cle_repartition != CleRepartition.SURFACE:
         return
+    if perimetre(ctx) == PerimetreBailleur.LOT_UNIQUE:
+        return  # un seul lot : pas d'autres locaux du bailleur dont la vacance pourrait être reportée
     for d in ctx.dossier.decomptes:
         if not d.surface_repartition_m2 or d.surface_repartition_m2 >= b.surface_totale_immeuble_m2 - 0.5:
             continue
@@ -260,6 +329,8 @@ REGLES: list[Callable[[Contexte], Iterator[Anomalie]]] = [
     r17_regime,
     r01_inventaire,
     r11_cle_absente,
+    r19_cle_surface,
+    r20_plafond_syndic,
     r_postes,
     r07_vacants,
     r08_retard,
@@ -277,6 +348,7 @@ def analyser(dossier: Dossier) -> list[Anomalie]:
     anomalies = [a for regle in REGLES for a in regle(ctx) if a.regle_id in actives]
 
     if not regime_pinel(ctx):
+        anomalies = [a for a in anomalies if a.regle_id not in REGLES_PINEL_SEULEMENT]
         for a in anomalies:
             if a.regle_id in REGLES_R145_35 and a.type == TypeAnomalie.NON_DU:
                 a.type = TypeAnomalie.AMBIGU
@@ -299,6 +371,37 @@ def analyser(dossier: Dossier) -> list[Anomalie]:
     ordre = {TypeAnomalie.NON_DU: 0, TypeAnomalie.NON_JUSTIFIE: 1, TypeAnomalie.AMBIGU: 2}
     anomalies.sort(key=lambda a: (ordre[a.type], a.annee or 0, -a.montant))
     return anomalies
+
+
+LIBELLES_SITUATION = {
+    "copropriete": "copropriété", "monopropriete": "mono-propriété", "inconnu": "inconnu",
+    "lot_unique": "bailleur propriétaire du seul lot loué",
+    "plusieurs_lots": "bailleur propriétaire de plusieurs lots",
+    "immeuble_entier": "bailleur propriétaire de tout l'immeuble",
+}
+
+
+def situation_effective(dossier: Dossier) -> dict:
+    """Les trois données de contexte retenues pour l'analyse, et ce qui reste à préciser."""
+    conf = charger_yaml("regles.yaml")
+    ctx = Contexte(dossier=dossier, params=conf["parametres"], regles=conf["regles"])
+    pr, pe = propriete(ctx), perimetre(ctx)
+    manquant = []
+    if pr == RegimePropriete.INCONNU:
+        manquant.append("copropriété ou mono-propriété (--propriete)")
+    if pe == PerimetreBailleur.INCONNU:
+        manquant.append("le bailleur possède-t-il d'autres lots ? (--perimetre)")
+    if pr == RegimePropriete.MONOPROPRIETE and pe == PerimetreBailleur.LOT_UNIQUE:
+        manquant.append("incohérence : mono-propriété mais bailleur propriétaire d'un seul lot")
+    pinel = regime_pinel(ctx)
+    return {
+        "propriete": LIBELLES_SITUATION[pr.value],
+        "perimetre": LIBELLES_SITUATION[pe.value],
+        "pinel": "après" if pinel else "avant",
+        "pinel_origine": "déclaré" if dossier.situation.regime_pinel != RegimePinel.AUTO else "déduit des dates",
+        "origine": "déclarée" if dossier.situation.origine == "declare" else "lue dans le bail",
+        "manquant": manquant,
+    }
 
 
 def totaux(anomalies: list[Anomalie]) -> dict[str, float]:

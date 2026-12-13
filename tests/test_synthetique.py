@@ -6,7 +6,7 @@ from synth.generer import generer
 
 
 def test_bout_en_bout(tmp_path):
-    generer(tmp_path, nombre=12, graine=7)
+    generer(tmp_path, nombre=24, graine=7)
     for mode in ("structure", "heuristique"):
         res = evaluer(tmp_path, mode)
         assert all(not r.manquees for r in res), mode

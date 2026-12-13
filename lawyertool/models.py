@@ -23,7 +23,44 @@ class CleRepartition(str, Enum):
     CHIFFRE_AFFAIRES = "chiffre_affaires"
     USAGE = "usage"
     FORFAIT = "forfait"
+    LOT = "lot"  # 100 % du montant propre au lot (ex. taxe foncière du lot en copropriété)
     NON_PRECISEE = "non_precisee"
+
+
+class RegimePropriete(str, Enum):
+    COPROPRIETE = "copropriete"
+    MONOPROPRIETE = "monopropriete"
+    INCONNU = "inconnu"
+
+
+class PerimetreBailleur(str, Enum):
+    """Ce que possède le bailleur dans l'immeuble."""
+
+    LOT_UNIQUE = "lot_unique"  # uniquement les locaux loués
+    PLUSIEURS_LOTS = "plusieurs_lots"  # d'autres lots en plus de celui loué
+    IMMEUBLE_ENTIER = "immeuble_entier"
+    INCONNU = "inconnu"
+
+
+class RegimePinel(str, Enum):
+    """Bail signé (ou renouvelé) avant ou après l'entrée en vigueur de la loi Pinel."""
+
+    AUTO = "auto"  # déduit des dates du bail
+    AVANT = "avant"
+    APRES = "apres"
+
+
+class Situation(BaseModel):
+    """Les trois données de contexte qui changent les règles applicables.
+
+    Elles peuvent être déclarées par l'utilisateur (questionnaire / options de la ligne
+    de commande) ou extraites du bail. Une valeur déclarée l'emporte toujours.
+    """
+
+    regime_propriete: RegimePropriete = RegimePropriete.INCONNU
+    perimetre_bailleur: PerimetreBailleur = PerimetreBailleur.INCONNU
+    regime_pinel: RegimePinel = RegimePinel.AUTO
+    origine: str = Field("extrait", description="'declare' si saisi par l'utilisateur, 'extrait' si lu dans le bail")
 
 
 class Source(BaseModel):
@@ -38,7 +75,13 @@ class Bail(BaseModel):
     date_signature: date
     date_dernier_renouvellement: date | None = None
     surface_lot_m2: float | None = Field(None, description="Surface exploitée par le locataire")
-    surface_totale_immeuble_m2: float | None = None
+    surface_totale_immeuble_m2: float | None = Field(
+        None, description="Surface servant de base à la répartition : immeuble entier, ou ensemble des lots du bailleur"
+    )
+    tantiemes_lot: float | None = Field(None, description="Copropriété : tantièmes du lot loué")
+    tantiemes_total: float | None = Field(None, description="Copropriété : total des tantièmes (ex. 10 000)")
+    regime_propriete: RegimePropriete = RegimePropriete.INCONNU
+    perimetre_bailleur: PerimetreBailleur = PerimetreBailleur.INCONNU
     # Catégories de charges listées par le bail (codes de taxonomie.yaml).
     inventaire: list[str] = Field(default_factory=list)
     # Le bail contient-il une formule générale type « toutes charges » ?
@@ -65,6 +108,8 @@ class Decompte(BaseModel):
     date_envoi: date | None = None
     # Surface utilisée comme dénominateur de la clé surface (détecte les locaux vacants).
     surface_repartition_m2: float | None = None
+    # Copropriété : total des charges appelées par le syndic pour le(s) lot(s) loué(s) (relevé individuel).
+    charges_syndic_lot: float | None = None
     postes: list[PosteCharge] = Field(default_factory=list)
     provisions_versees: float | None = None
     solde_annonce: float | None = Field(None, description="> 0 : le locataire doit payer ; < 0 : remboursement")
@@ -80,6 +125,7 @@ class Dossier(BaseModel):
     partie: Partie = Partie.LOCATAIRE
     date_analyse: date = Field(default_factory=date.today)
     bail: Bail
+    situation: Situation = Field(default_factory=Situation)
     decomptes: list[Decompte] = Field(default_factory=list)
     # Années pour lesquelles des provisions ont été payées (même sans décompte reçu).
     annees_provisions: list[int] = Field(default_factory=list)

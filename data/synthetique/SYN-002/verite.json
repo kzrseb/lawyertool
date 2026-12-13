@@ -1,5 +1,6 @@
 {
   "scenario": "propre",
+  "type_immeuble": "copro_plusieurs",
   "annees_provisions": [
     2022,
     2023,

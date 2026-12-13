@@ -1,0 +1,48 @@
+{
+  "scenario": "aleatoire",
+  "type_immeuble": "mono",
+  "annees_provisions": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "date_analyse": "2026-11-15",
+  "attendu": [
+    {
+      "regle_id": "R09",
+      "annee": 2025,
+      "categorie": null,
+      "montant": 7280.0,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R12",
+      "annee": 2024,
+      "categorie": "entretien_parties_communes",
+      "montant": 38.72,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R13",
+      "annee": 2024,
+      "categorie": "entretien_parties_communes",
+      "montant": null,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R16",
+      "annee": 2023,
+      "categorie": "frais_divers",
+      "montant": 237.88,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R03",
+      "annee": 2024,
+      "categorie": "gros_travaux",
+      "montant": 4520.69,
+      "type": "non_du"
+    }
+  ]
+}

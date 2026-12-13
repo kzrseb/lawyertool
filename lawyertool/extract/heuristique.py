@@ -9,7 +9,10 @@ import re
 from datetime import date
 from pathlib import Path
 
-from ..models import Bail, CleRepartition, Decompte, Dossier, Partie, PosteCharge, Source
+from ..models import (
+    Bail, CleRepartition, Decompte, Dossier, Partie, PerimetreBailleur, PosteCharge, RegimePropriete,
+    Situation, Source,
+)
 from ..texte import classer_libelle, montant, normaliser
 from .pdf import Document, lire_pdf, type_document
 
@@ -36,9 +39,28 @@ def _cle(txt: str) -> CleRepartition:
         return CleRepartition.CHIFFRE_AFFAIRES
     if "prorata de la surface" in t or t == "surface":
         return CleRepartition.SURFACE
-    if t in {"usage", "forfait"}:
+    if t in {"usage", "forfait", "lot"}:
         return CleRepartition(t)
     return CleRepartition.NON_PRECISEE
+
+
+def lire_regime_propriete(tn: str) -> RegimePropriete:
+    """tn : texte normalisé (minuscules, sans accents)."""
+    if re.search(r"statut de la copropriete|regime de la copropriete|reglement de copropriete|syndicat des coproprietaires", tn):
+        return RegimePropriete.COPROPRIETE
+    if re.search(r"(seul|unique) proprietaire de (l'ensemble de )?l'immeuble|proprietaire de l'ensemble de l'immeuble|monopropriete", tn):
+        return RegimePropriete.MONOPROPRIETE
+    return RegimePropriete.INCONNU
+
+
+def lire_perimetre(tn: str) -> PerimetreBailleur:
+    if re.search(r"proprietaire du seul lot|proprietaire uniquement du lot|seul lot loue", tn):
+        return PerimetreBailleur.LOT_UNIQUE
+    if re.search(r"proprietaire de plusieurs lots|proprietaire d'autres lots", tn):
+        return PerimetreBailleur.PLUSIEURS_LOTS
+    if re.search(r"proprietaire de l'ensemble de l'immeuble|(seul|unique) proprietaire de (l'ensemble de )?l'immeuble", tn):
+        return PerimetreBailleur.IMMEUBLE_ENTIER
+    return PerimetreBailleur.INCONNU
 
 
 def extraire_bail(doc: Document) -> Bail:
@@ -60,7 +82,12 @@ def extraire_bail(doc: Document) -> Bail:
     m_rep = re.search(r"(répart\w+[^.]*\.)", t, re.I)
     if m_rep:
         cle = _cle(m_rep.group(1))
+    tant = re.search(r"(\d+(?:[.,]\d+)?)\s*/\s*(\d[\d  ]*)\s*(?:è|e)mes", t)
     return Bail(
+        tantiemes_lot=montant(tant.group(1)) if tant else None,
+        tantiemes_total=montant(tant.group(2)) if tant else None,
+        regime_propriete=lire_regime_propriete(tn),
+        perimetre_bailleur=lire_perimetre(tn),
         date_signature=signature or date(1900, 1, 1),
         date_dernier_renouvellement=renouv,
         surface_lot_m2=_nombre(r"surface exploitée de ([\d  ,.]+) m", t),
@@ -111,6 +138,7 @@ def extraire_decompte(doc: Document) -> Decompte:
         annee=annee,
         date_envoi=_date(re.search(r"Établi le " + RE_DATE, t)),
         surface_repartition_m2=_nombre(r"Surface de répartition : ([\d  ,.]+) m", t),
+        charges_syndic_lot=_nombre(r"appelées par le syndic[^:]*: ([\d  ,.]+)", t),
         postes=postes,
         provisions_versees=_nombre(r"Provisions versées : ([\d  ,.]+)", t),
         solde_annonce=solde,
@@ -124,6 +152,7 @@ def extraire_dossier(
     partie: Partie = Partie.LOCATAIRE,
     annees_provisions: list[int] | None = None,
     date_analyse: date | None = None,
+    situation: Situation | None = None,
 ) -> Dossier:
     bail = None
     decomptes = []
@@ -144,5 +173,6 @@ def extraire_dossier(
         bail=bail,
         decomptes=decomptes,
         annees_provisions=annees_provisions or [d.annee for d in decomptes],
+        situation=situation or Situation(),
         **kw,
     )

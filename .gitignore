@@ -8,3 +8,5 @@ dist/
 out/
 # Jamais de dossier client réel dans le repo
 dossiers_reels/
+lawyertool/web/static/
+var/

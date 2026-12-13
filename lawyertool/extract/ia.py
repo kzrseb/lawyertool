@@ -124,6 +124,54 @@ def _d(s: str | None) -> date | None:
         return None
 
 
+def extraire_bail(client, pdf: Path) -> Bail | None:
+    codes = set(taxonomie())
+    e = _appel(client, pdf, "Ce document est-il un bail ? Si oui, extrais les informations demandées.", ExtractionBail)
+    if not e.est_un_bail:
+        return None
+    return Bail(
+        date_signature=_d(e.date_signature) or date(1900, 1, 1),
+        date_dernier_renouvellement=_d(e.date_dernier_renouvellement),
+        surface_lot_m2=e.surface_lot_m2,
+        surface_totale_immeuble_m2=e.surface_totale_immeuble_m2,
+        tantiemes_lot=e.tantiemes_lot,
+        tantiemes_total=e.tantiemes_total,
+        regime_propriete=RegimePropriete(e.regime_propriete),
+        perimetre_bailleur=PerimetreBailleur(e.perimetre_bailleur),
+        inventaire=[c for c in e.inventaire if c in codes],
+        clause_generale=e.clause_generale,
+        cle_repartition=CleRepartition(e.cle_repartition),
+        provision_trimestrielle=e.provision_trimestrielle,
+        sources=[Source(document=pdf.name, page=e.page_clause_charges, extrait=e.extrait_clause_charges)],
+    )
+
+
+def extraire_decompte(client, pdf: Path) -> Decompte | None:
+    codes = set(taxonomie())
+    e = _appel(client, pdf, "Si ce document est un décompte ou état récapitulatif annuel de charges, "
+               "extrais chaque poste facturé au preneur.", ExtractionDecompte)
+    if not e.est_un_decompte:
+        return None
+    return Decompte(
+        annee=e.annee,
+        date_envoi=_d(e.date_envoi),
+        surface_repartition_m2=e.surface_repartition_m2,
+        charges_syndic_lot=e.charges_syndic_lot,
+        provisions_versees=e.provisions_versees,
+        solde_annonce=e.solde_annonce,
+        sources=[Source(document=pdf.name)],
+        postes=[PosteCharge(
+            libelle=p.libelle,
+            categorie=p.categorie if p.categorie in codes else "inconnue",
+            montant_immeuble=p.montant_immeuble,
+            quote_part=p.quote_part,
+            cle_appliquee=CleRepartition(p.cle_appliquee),
+            justificatif=p.justificatif,
+            source=Source(document=pdf.name, page=p.page, extrait=p.libelle),
+        ) for p in e.postes],
+    )
+
+
 def extraire_dossier(
     repertoire: Path,
     reference: str | None = None,
@@ -133,53 +181,15 @@ def extraire_dossier(
     situation: Situation | None = None,
 ) -> Dossier:
     client = _client()
-    codes = set(taxonomie())
     bail: Bail | None = None
     decomptes: list[Decompte] = []
     for pdf in sorted(repertoire.glob("*.pdf")):
-        nom = pdf.name.lower()
-        if "bail" in nom:
-            e = _appel(client, pdf, "Ce document est-il un bail ? Si oui, extrais les informations demandées.", ExtractionBail)
-            if not e.est_un_bail:
-                continue
-            bail = Bail(
-                date_signature=_d(e.date_signature) or date(1900, 1, 1),
-                date_dernier_renouvellement=_d(e.date_dernier_renouvellement),
-                surface_lot_m2=e.surface_lot_m2,
-                surface_totale_immeuble_m2=e.surface_totale_immeuble_m2,
-                tantiemes_lot=e.tantiemes_lot,
-                tantiemes_total=e.tantiemes_total,
-                regime_propriete=RegimePropriete(e.regime_propriete),
-                perimetre_bailleur=PerimetreBailleur(e.perimetre_bailleur),
-                inventaire=[c for c in e.inventaire if c in codes],
-                clause_generale=e.clause_generale,
-                cle_repartition=CleRepartition(e.cle_repartition),
-                provision_trimestrielle=e.provision_trimestrielle,
-                sources=[Source(document=pdf.name, page=e.page_clause_charges, extrait=e.extrait_clause_charges)],
-            )
+        if "bail" in pdf.name.lower():
+            bail = extraire_bail(client, pdf) or bail
         else:
-            e = _appel(client, pdf, "Si ce document est un décompte ou état récapitulatif annuel de charges, "
-                       "extrais chaque poste facturé au preneur.", ExtractionDecompte)
-            if not e.est_un_decompte:
-                continue
-            decomptes.append(Decompte(
-                annee=e.annee,
-                date_envoi=_d(e.date_envoi),
-                surface_repartition_m2=e.surface_repartition_m2,
-                charges_syndic_lot=e.charges_syndic_lot,
-                provisions_versees=e.provisions_versees,
-                solde_annonce=e.solde_annonce,
-                sources=[Source(document=pdf.name)],
-                postes=[PosteCharge(
-                    libelle=p.libelle,
-                    categorie=p.categorie if p.categorie in codes else "inconnue",
-                    montant_immeuble=p.montant_immeuble,
-                    quote_part=p.quote_part,
-                    cle_appliquee=CleRepartition(p.cle_appliquee),
-                    justificatif=p.justificatif,
-                    source=Source(document=pdf.name, page=p.page, extrait=p.libelle),
-                ) for p in e.postes],
-            ))
+            d = extraire_decompte(client, pdf)
+            if d:
+                decomptes.append(d)
     if bail is None:
         raise ValueError(f"Aucun bail trouvé dans {repertoire} (le nom du fichier doit contenir « bail »)")
     decomptes.sort(key=lambda d: d.annee)

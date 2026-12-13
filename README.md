@@ -79,6 +79,32 @@ Résultats actuels (30 dossiers, 154 anomalies attendues ; idem sur 4 × 50 doss
 Ces chiffres valident la logique, **pas la robustesse sur de vrais documents** : l'extracteur sans IA
 est calibré sur le format des dossiers fictifs. Les vrais dossiers passeront par l'extracteur IA.
 
+## Application web
+
+Interface pour les avocats : connexion, dépôt des PDF, vérification de ce qui a été lu (pièce affichée
+à côté), analyse, revue point par point (retenir / écarter / note), exports Word (rapport et lettre au
+bailleur). Chaque cabinet ne voit que ses dossiers.
+
+```bash
+pip install -e '.[web,dev]'
+(cd frontend && npm install && npm run build)       # construit l'interface dans lawyertool/web/static
+lawyertool web utilisateur --email jm@cabinet.fr --nom "Jean-Marc" --cabinet "Cabinet X"
+LAWYERTOOL_HTTPS=0 lawyertool web serve              # http://127.0.0.1:8000 (HTTPS=0 en local uniquement)
+```
+
+Développement de l'interface : `lawyertool web serve` d'un côté, `cd frontend && npm run dev` de l'autre.
+
+En production (Docker) :
+
+```bash
+docker build -t lawyertool .
+docker run -p 8000:8000 -v lawyertool-data:/data -e ANTHROPIC_API_KEY=... lawyertool
+```
+
+Variables : `LAWYERTOOL_DATA` (base SQLite et pièces, hors dépôt), `ANTHROPIC_API_KEY` (lecture
+intelligente, sinon lecture simple), `LAWYERTOOL_HTTPS=0` (cookie non sécurisé, local seulement).
+À mettre derrière un reverse-proxy HTTPS.
+
 ## Sources juridiques (API PISTE)
 
 `lawyertool/sources/piste.py` interroge Légifrance et Judilibre. Identifiants OAuth lus dans
@@ -106,6 +132,8 @@ lawyertool/
   rapport.py        rapport HTML / JSON
   evaluation.py     comparaison avec verite.json
   sources/piste.py  client Légifrance / Judilibre (API PISTE)
+  web/              API FastAPI (comptes, dossiers, analyse, exports Word)
+frontend/           interface React + Tailwind
   sources/textes.py régénère docs/textes_officiels.md
 synth/generer.py    générateur de dossiers fictifs
 tests/              tests unitaires et bout en bout

@@ -79,6 +79,15 @@ Résultats actuels (30 dossiers, 154 anomalies attendues ; idem sur 4 × 50 doss
 Ces chiffres valident la logique, **pas la robustesse sur de vrais documents** : l'extracteur sans IA
 est calibré sur le format des dossiers fictifs. Les vrais dossiers passeront par l'extracteur IA.
 
+## Sources juridiques (API PISTE)
+
+`lawyertool/sources/piste.py` interroge Légifrance et Judilibre. Identifiants OAuth lus dans
+`PISTE_CLIENT_ID` / `PISTE_CLIENT_SECRET` (ou injectés par le proxy de l'environnement distant).
+
+```bash
+python -m lawyertool.sources.textes docs/textes_officiels.md   # rafraîchir les textes cités
+```
+
 ## Confidentialité
 
 - `dossiers_reels/` est exclu du dépôt : ne jamais commiter de document client.
@@ -96,7 +105,9 @@ lawyertool/
   extract/          lecture PDF, extracteur heuristique, extracteur IA
   rapport.py        rapport HTML / JSON
   evaluation.py     comparaison avec verite.json
+  sources/piste.py  client Légifrance / Judilibre (API PISTE)
+  sources/textes.py régénère docs/textes_officiels.md
 synth/generer.py    générateur de dossiers fictifs
 tests/              tests unitaires et bout en bout
-docs/               note pour l'avocat, exemples de rapports
+docs/               note pour l'avocat, textes officiels, jurisprudence, exemples de rapports
 ```

@@ -143,6 +143,7 @@ class Fabrique:
         self.decomptes: dict[int, Decompte] = {}
         self.annees_provisions = list(ANNEES)
         self.erreurs_solde: dict[int, float] = {}
+        self.annees_retard: set[int] = set()
 
     # ---------------------------------------------------------- construction normale
     def ratio(self, surface_repartition: float | None = None) -> float:
@@ -193,6 +194,12 @@ class Fabrique:
 
     def finaliser(self):
         for d in self.decomptes.values():
+            if self.type != "mono":
+                # Copropriété : délai = 3 mois après l'approbation des comptes par l'AG (R145-36).
+                if d.annee in self.annees_retard:
+                    d.date_reddition_copro = date(d.annee + 1, 4, self.rng.randint(1, 30))
+                else:
+                    d.date_reddition_copro = d.date_envoi - timedelta(days=self.rng.randint(15, 60))
             d.provisions_versees = r2(self.bail.provision_trimestrielle * 4)
             d.solde_annonce = r2(d.total_quote_parts - d.provisions_versees + self.erreurs_solde.get(d.annee, 0))
             if self.type == "copro_lot":
@@ -297,6 +304,7 @@ class Fabrique:
     def inj_retard(self):
         a = self.rng.choice(ANNEES)
         self.decomptes[a].date_envoi = date(a + 1, 12, self.rng.randint(1, 20))
+        self.annees_retard.add(a)
         self.attendre("R08", a, None, None, "non_justifie")
 
     def inj_sans_regularisation(self):
@@ -342,9 +350,11 @@ class Fabrique:
         self.bail.inventaire = []
         self.bail.clause_generale = True
         self.attendre("R01", type_="ambigu")
+        # Bail post-Pinel : une clause générale ne vaut pas inventaire -> non dû (L145-40-2).
+        type_r02 = "non_du" if self.bail.date_signature >= date(2014, 9, 1) else "ambigu"
         for a in ANNEES:
             for p in self.decomptes[a].postes:
-                self.attendre("R02", a, p.categorie, lambda p=p: p.quote_part, "ambigu")
+                self.attendre("R02", a, p.categorie, lambda p=p: p.quote_part, type_r02)
 
     def scen_cle_absente(self):
         self.bail.cle_repartition = CleRepartition.NON_PRECISEE
@@ -466,6 +476,8 @@ def pdf_decompte(f: Fabrique, d: Decompte, chemin: Path):
            if d.surface_repartition_m2 else
            f"Lot n° {f.lot_numero} — {f.bail.tantiemes_lot:g}/{f.bail.tantiemes_total:g}èmes"),
         Spacer(1, 0.4 * cm), t, Spacer(1, 0.4 * cm),
+        *([_p(f"Comptes de copropriété approuvés par l'assemblée générale le {d.date_reddition_copro:%d/%m/%Y}")]
+          if d.date_reddition_copro else []),
         *([_p(f"Charges appelées par le syndic pour le lot : {eur(d.charges_syndic_lot)}")]
           if d.charges_syndic_lot is not None else []),
         _p(f"Total quote-part : {eur(d.total_quote_parts)}"),

@@ -22,7 +22,8 @@ from .models import (
 # Règles fondées sur l'art. R145-35 : rétrogradées en « ambigu » si le bail est antérieur à Pinel.
 REGLES_R145_35 = {"R03", "R05", "R06", "R07"}
 # Règles issues du régime Pinel qui n'ont pas d'équivalent avant : supprimées si bail antérieur.
-REGLES_PINEL_SEULEMENT = {"R08", "R19"}
+REGLES_DECRET_SEULEMENT = {"R08"}  # R145-36 : décret du 3/11/2014
+REGLES_L145_40_2_SEULEMENT = {"R19"}  # L145-40-2 : baux conclus ou renouvelés depuis le 1/09/2014
 # Postes qui ne transitent pas par le syndic (impôts du lot, frais propres au bailleur).
 HORS_SYNDIC = {"taxe_fonciere", "teom", "taxe_bureaux", "honoraires_gestion_loyers", "impots_bailleur"}
 CATEGORIE_VERS_REGLE_INTERDITE = {
@@ -159,16 +160,26 @@ def r17_regime(ctx: Contexte) -> Iterator[Anomalie]:
         yield a
 
 
-def regime_pinel(ctx: Contexte) -> bool:
+def _apres(ctx: Contexte, param: str) -> bool:
     declare = ctx.dossier.situation.regime_pinel
     if declare != RegimePinel.AUTO:
         return declare == RegimePinel.APRES
     b = ctx.dossier.bail
-    seuil = ctx.params["date_regime_pinel"]
+    seuil = ctx.params[param]
     if isinstance(seuil, str):
         seuil = date.fromisoformat(seuil)
     reference = max(d for d in (b.date_signature, b.date_dernier_renouvellement) if d)
     return reference >= seuil
+
+
+def regime_pinel(ctx: Contexte) -> bool:
+    """Décret du 3/11/2014 (R145-35 à R145-37) applicable."""
+    return _apres(ctx, "date_regime_pinel")
+
+
+def regime_l145_40_2(ctx: Contexte) -> bool:
+    """Art. L145-40-2 (inventaire, répartition à la surface exploitée) applicable."""
+    return _apres(ctx, "date_L145_40_2")
 
 
 # ---------------------------------------------------------------- règles par poste
@@ -195,9 +206,15 @@ def r_postes(ctx: Contexte) -> Iterator[Anomalie]:
             elif p.categorie not in b.inventaire:
                 a = ctx.anomalie("R02", montant=p.quote_part, **kw)
                 if not b.inventaire:
-                    # Pas d'inventaire du tout : principe défavorable au bailleur, mais à apprécier.
-                    a.type = TypeAnomalie.AMBIGU
-                    a.explication += " Le bail ne contient qu'une clause générale : à apprécier."
+                    if regime_l145_40_2(ctx):
+                        # L145-40-2 : une formule générale ne vaut pas inventaire (CA Aix, 25/06/2026).
+                        a.explication = ("Le bail ne contient qu'une clause générale, qui ne vaut pas inventaire précis "
+                                         "et limitatif (L145-40-2) : la charge n'est pas transférée au preneur.")
+                    else:
+                        # Avant Pinel : interprétation stricte de la clause, mais appréciation au cas par cas.
+                        a.type = TypeAnomalie.AMBIGU
+                        a.explication += (" Le bail, antérieur à Pinel, ne contient qu'une clause générale : "
+                                          "interprétation stricte (Cass. 3e civ., 19 déc. 2012, n° 11-25.414), à apprécier.")
                 yield a
 
             if not p.justificatif:
@@ -246,10 +263,27 @@ def r07_vacants(ctx: Contexte) -> Iterator[Anomalie]:
 # ---------------------------------------------------------------- règles annuelles
 
 
+def _plus_mois(j: date, n: int) -> date:
+    m = j.month - 1 + n
+    a, m = j.year + m // 12, m % 12 + 1
+    for jour in (j.day, 30, 29, 28):
+        try:
+            return date(a, m, jour)
+        except ValueError:
+            continue
+    raise ValueError(j)
+
+
 def r08_retard(ctx: Contexte) -> Iterator[Anomalie]:
     mois, jour = (int(x) for x in ctx.params["jour_limite_etat_recap"].split("-"))
+    copro = propriete(ctx) == RegimePropriete.COPROPRIETE
     for d in ctx.dossier.decomptes:
-        limite = date(d.annee + 1, mois, jour)
+        if copro:
+            if not d.date_reddition_copro:
+                continue  # délai inconnu : 3 mois après la reddition des charges de copropriété
+            limite = _plus_mois(d.date_reddition_copro, int(ctx.params["mois_apres_reddition_copro"]))
+        else:
+            limite = date(d.annee + 1, mois, jour)
         if d.date_envoi and d.date_envoi > limite:
             yield ctx.anomalie(
                 "R08",
@@ -347,8 +381,10 @@ def analyser(dossier: Dossier) -> list[Anomalie]:
 
     anomalies = [a for regle in REGLES for a in regle(ctx) if a.regle_id in actives]
 
+    if not regime_l145_40_2(ctx):
+        anomalies = [a for a in anomalies if a.regle_id not in REGLES_L145_40_2_SEULEMENT]
     if not regime_pinel(ctx):
-        anomalies = [a for a in anomalies if a.regle_id not in REGLES_PINEL_SEULEMENT]
+        anomalies = [a for a in anomalies if a.regle_id not in REGLES_DECRET_SEULEMENT]
         for a in anomalies:
             if a.regle_id in REGLES_R145_35 and a.type == TypeAnomalie.NON_DU:
                 a.type = TypeAnomalie.AMBIGU

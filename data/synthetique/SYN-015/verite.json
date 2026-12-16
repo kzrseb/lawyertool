@@ -1,6 +1,6 @@
 {
   "scenario": "aleatoire",
-  "type_immeuble": "mono",
+  "type_immeuble": "copro_lot",
   "annees_provisions": [
     2022,
     2023,
@@ -10,39 +10,39 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
+      "regle_id": "R08",
+      "annee": 2022,
+      "categorie": null,
+      "montant": null,
+      "type": "non_justifie"
+    },
+    {
       "regle_id": "R09",
       "annee": 2025,
       "categorie": null,
-      "montant": 3440.0,
+      "montant": 5000.0,
       "type": "non_justifie"
     },
     {
-      "regle_id": "R10",
+      "regle_id": "R02",
       "annee": 2022,
-      "categorie": "eau",
-      "montant": 48.58,
-      "type": "non_justifie"
-    },
-    {
-      "regle_id": "R15",
-      "annee": 2024,
-      "categorie": null,
-      "montant": 350.0,
+      "categorie": "chauffage_climatisation",
+      "montant": 685.78,
       "type": "non_du"
     },
     {
-      "regle_id": "R06",
-      "annee": 2024,
-      "categorie": "impots_bailleur",
-      "montant": 128.58,
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "chauffage_climatisation",
+      "montant": 694.61,
       "type": "non_du"
     },
     {
-      "regle_id": "R14",
+      "regle_id": "R02",
       "annee": 2024,
-      "categorie": "taxe_fonciere",
-      "montant": 810.36,
-      "type": "ambigu"
+      "categorie": "chauffage_climatisation",
+      "montant": 703.55,
+      "type": "non_du"
     }
   ]
 }

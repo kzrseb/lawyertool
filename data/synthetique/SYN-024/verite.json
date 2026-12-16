@@ -4,58 +4,73 @@
   "annees_provisions": [
     2022,
     2023,
-    2024
+    2024,
+    2025
   ],
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R10",
+      "regle_id": "R21",
       "annee": 2022,
-      "categorie": "assurance_immeuble",
-      "montant": 3194.15,
+      "categorie": "fonds_travaux",
+      "montant": 1332.12,
+      "type": "ambigu"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2022,
+      "categorie": "espaces_verts",
+      "montant": 1119.69,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "espaces_verts",
+      "montant": 1150.07,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "espaces_verts",
+      "montant": 1389.73,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R07",
+      "annee": 2024,
+      "categorie": "locaux_vacants",
+      "montant": 6125.21,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2022,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 1785.58,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2023,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 1821.29,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2024,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 1857.71,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R09",
+      "annee": 2025,
+      "categorie": null,
+      "montant": 31040.0,
       "type": "non_justifie"
-    },
-    {
-      "regle_id": "R05",
-      "annee": 2022,
-      "categorie": "honoraires_gestion_loyers",
-      "montant": 3153.13,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R05",
-      "annee": 2023,
-      "categorie": "honoraires_gestion_loyers",
-      "montant": 3216.19,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R05",
-      "annee": 2024,
-      "categorie": "honoraires_gestion_loyers",
-      "montant": 3280.51,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2022,
-      "categorie": "espaces_verts",
-      "montant": 1162.16,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2023,
-      "categorie": "espaces_verts",
-      "montant": 1183.05,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2024,
-      "categorie": "espaces_verts",
-      "montant": 1204.31,
-      "type": "non_du"
     }
   ]
 }

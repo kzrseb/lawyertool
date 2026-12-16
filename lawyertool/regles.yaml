@@ -10,14 +10,20 @@
 #   - ajuster les paramètres,
 #   - passer le statut de "a_valider" à "valide" (ou "rejete" pour la désactiver).
 #
-# Les fondements ont été rédigés sans accès à Légifrance depuis l'environnement
-# de développement : CHAQUE RÉFÉRENCE EST À VÉRIFIER.
+# Les articles cités ont été vérifiés le 16/12/2026 sur Légifrance (API PISTE) : texte
+# intégral dans docs/textes_officiels.md. Jurisprudence : docs/jurisprudence.md (Judilibre).
+# Le statut reste "a_valider" tant que JM n'a pas validé l'interprétation.
 
 parametres:
-  # Baux conclus ou renouvelés à partir de cette date : régime loi Pinel + décret du 3 nov. 2014.
+  # Loi Pinel, art. 21 II : L145-40-2 applicable aux baux conclus ou renouvelés à compter du 1/09/2014.
+  date_L145_40_2: 2014-09-01
+  # Décret n° 2014-1317 du 3/11/2014, art. 8 : R145-35 à R145-37 applicables aux baux conclus ou
+  # renouvelés à compter de sa publication (JO du 5/11/2014).
   date_regime_pinel: 2014-11-05
-  # Délai de remise de l'état récapitulatif annuel : 30 septembre de l'année N+1.
+  # Délai de remise de l'état récapitulatif annuel (R145-36) : 30 septembre de l'année N+1,
+  # ou, en copropriété, 3 mois après la reddition des charges de copropriété.
   jour_limite_etat_recap: "09-30"
+  mois_apres_reddition_copro: 3
   # Hausse annuelle d'un poste au-delà de laquelle on signale (0.25 = +25 %).
   seuil_hausse: 0.25
   # Prescription quinquennale (années).
@@ -31,7 +37,7 @@ regles:
     type: ambigu
     gravite: haute
     statut: a_valider
-    fondement: "Art. L145-40-2 C. com. : le bail comporte un inventaire précis et limitatif des catégories de charges, impôts, taxes et redevances, avec leur répartition."
+    fondement: "Art. L145-40-2 al. 1 C. com. : « Tout contrat de location comporte un inventaire précis et limitatif des catégories de charges, impôts, taxes et redevances liés à ce bail, comportant l'indication de leur répartition entre le bailleur et le locataire. » Une formule générale (« tous impôts, taxes et contributions ») n'est pas une liste précise : CA Aix-en-Provence, 25 juin 2026, n° 22/03233."
     explication: "Le bail ne contient pas d'inventaire précis des charges (ou se contente d'une formule du type « toutes charges »). Les charges qu'il ne cite pas expressément restent en principe à la charge du bailleur."
 
   R02:
@@ -39,31 +45,31 @@ regles:
     type: non_du
     gravite: haute
     statut: a_valider
-    fondement: "Art. L145-40-2 C. com. ; principe : une charge n'est transférée au locataire que par une clause expresse et précise du bail."
-    explication: "Cette catégorie de charge n'est pas prévue par le bail."
+    fondement: "Art. L145-40-2 C. com. ; une charge n'est transférée au preneur que par une stipulation expresse du bail : Cass. 3e civ., 13 juin 2012, n° 11-17.114 (TEOM) ; Cass. 3e civ., 19 déc. 2012, n° 11-25.414 (ravalement, clause non limitative insuffisante)."
+    explication: "Cette catégorie de charge n'est pas prévue par le bail. Attention : l'inventaire s'apprécie par catégories, une catégorie large du bail peut couvrir ce poste (CA Versailles, 20 juin 2024, n° 23/06378) : vérifier la rédaction de la clause."
 
   R03:
     titre: Gros travaux (art. 606 C. civ.) refacturés
     type: non_du
     gravite: haute
     statut: a_valider
-    fondement: "Art. R145-35, 1° C. com. ; art. 606 C. civ."
-    explication: "Les grosses réparations (toiture, murs porteurs, structure) et les honoraires liés à leur réalisation ne peuvent pas être imputés au locataire."
+    fondement: "Art. R145-35, 1° C. com. ; art. 606 C. civ. (« gros murs et voûtes, rétablissement des poutres et des couvertures entières »)."
+    explication: "Les grosses réparations (gros murs, voûtes, poutres, couverture entière) et les honoraires liés à leur réalisation ne peuvent pas être imputés au locataire."
 
   R04:
     titre: Travaux de vétusté ou de mise en conformité refacturés
     type: ambigu
     gravite: moyenne
     statut: a_valider
-    fondement: "Art. R145-35, 2° C. com."
-    explication: "Ces travaux ne peuvent pas être imputés au locataire s'ils relèvent des grosses réparations. À vérifier sur la facture."
+    fondement: "Art. R145-35, 2° C. com. (vétusté et mise en conformité, dès lors qu'ils relèvent des grosses réparations de l'art. 606 C. civ.)."
+    explication: "Ces travaux ne peuvent pas être imputés au locataire s'ils relèvent des grosses réparations. À vérifier sur la facture. Les travaux d'embellissement dépassant le remplacement à l'identique ne sont pas visés par l'interdiction (R145-35, dernier alinéa)."
 
   R05:
     titre: Honoraires de gestion des loyers refacturés
     type: non_du
     gravite: haute
     statut: a_valider
-    fondement: "Art. R145-35, 4° C. com."
+    fondement: "Art. R145-35, 4° C. com. ; CA Lyon, 29 sept. 2022, n° 19/01558 (honoraires de gestion non dus après le renouvellement du bail sous le régime Pinel)."
     explication: "Les honoraires du bailleur liés à la gestion des loyers ne peuvent pas être imputés au locataire."
 
   R06:
@@ -71,7 +77,7 @@ regles:
     type: non_du
     gravite: haute
     statut: a_valider
-    fondement: "Art. R145-35, 3° C. com. (seules la taxe foncière, ses taxes additionnelles et les taxes liées à l'usage du local peuvent être imputées, si le bail le prévoit)."
+    fondement: "Art. R145-35, 3° C. com. : ne peuvent être imputés « les impôts, notamment la contribution économique territoriale, taxes et redevances dont le redevable légal est le bailleur » ; seules la taxe foncière, ses taxes additionnelles et les taxes liées à l'usage du local peuvent l'être, si le bail le prévoit."
     explication: "Cet impôt a pour redevable légal le bailleur et ne peut pas être imputé au locataire."
 
   R07:
@@ -79,7 +85,7 @@ regles:
     type: non_du
     gravite: haute
     statut: a_valider
-    fondement: "Art. R145-35, 5° C. com."
+    fondement: "Art. R145-35, 5° C. com. : « Dans un ensemble immobilier, les charges, impôts, taxes, redevances et le coût des travaux relatifs à des locaux vacants ou imputables à d'autres locataires »."
     explication: "La répartition est calculée sur une surface inférieure à la surface totale de l'immeuble : la part des locaux vacants (ou d'autres locataires) est reportée sur le locataire."
 
   R08:
@@ -87,31 +93,31 @@ regles:
     type: non_justifie
     gravite: moyenne
     statut: a_valider
-    fondement: "Art. L145-40-2 et R145-36 C. com. : état récapitulatif remis au plus tard le 30 septembre de l'année suivante."
-    explication: "Le décompte a été adressé après la date limite. La sanction (perte du droit de réclamer le solde ?) est à apprécier par l'avocat."
+    fondement: "Art. R145-36 C. com. : état récapitulatif communiqué au plus tard le 30 septembre de l'année suivante ou, en copropriété, dans les 3 mois de la reddition des charges de copropriété. Sanction : Cass. 3e civ., 29 janv. 2026, n° 24-16.270 (le retard n'oblige pas à restituer les provisions si le bailleur justifie des charges)."
+    explication: "Le décompte a été adressé après la date limite. Le retard ne fait pas perdre au bailleur son droit aux charges, mais il doit alors justifier de leur existence et de leur montant : argument de négociation, pas de récupération automatique."
 
   R09:
     titre: Provisions payées sans régularisation
     type: non_justifie
     gravite: haute
     statut: a_valider
-    fondement: "Art. L145-40-2 et R145-36 C. com. ; jurisprudence : à défaut de régularisation, les provisions sont sans cause et peuvent être réclamées."
-    explication: "Le locataire a payé des provisions pour cette année mais aucun décompte n'a été produit."
+    fondement: "Art. L145-40-2 et R145-36 C. com. ; Cass. 3e civ., 5 nov. 2014, n° 13-24.451 (provisions sans cause à défaut de régularisation) ; Cass. 3e civ., 17 sept. 2020, n° 19-14.168 (le bailleur doit justifier des dépenses pour conserver les provisions) ; tempéré par Cass. 3e civ., 29 janv. 2026, n° 24-16.270."
+    explication: "Le locataire a payé des provisions pour cette année mais aucun décompte n'a été produit. Les provisions sont restituables, sauf si le bailleur justifie, au besoin devant le juge, de l'existence et du montant des charges."
 
   R10:
     titre: Poste facturé sans justificatif
     type: non_justifie
     gravite: moyenne
     statut: a_valider
-    fondement: "Art. R145-36 C. com. ; art. 1353 C. civ. (charge de la preuve sur celui qui réclame)."
-    explication: "Aucune pièce justificative n'est référencée pour ce poste."
+    fondement: "Art. R145-36 dernier al. C. com. ; art. 1353 C. civ. ; Cass. 3e civ., 29 janv. 2026, n° 24-14.982 (le bailleur doit adresser les justificatifs au locataire qui les demande, et non seulement les tenir à disposition)."
+    explication: "Aucune pièce justificative n'est référencée pour ce poste. Le locataire peut exiger l'envoi des justificatifs ; à défaut, le bailleur ne prouve pas sa créance."
 
   R11:
     titre: Clé de répartition absente du bail
     type: ambigu
     gravite: haute
     statut: a_valider
-    fondement: "Art. L145-40-2 C. com. : le bail précise la répartition des charges entre locataires, en fonction de la surface exploitée. (Point à confirmer par JM.)"
+    fondement: "Art. L145-40-2 C. com. : l'inventaire indique la répartition entre bailleur et locataire ; « dans un ensemble immobilier comportant plusieurs locataires, le contrat de location précise la répartition des charges […]. Cette répartition est fonction de la surface exploitée. »"
     explication: "Le bail ne précise pas comment les charges communes sont réparties entre les occupants."
 
   R12:
@@ -127,7 +133,7 @@ regles:
     type: ambigu
     gravite: moyenne
     statut: a_valider
-    fondement: "Art. R145-38 C. com. (information des locataires sur tout élément modifiant la répartition). Référence à vérifier."
+    fondement: "Art. L145-40-2 C. com. : « En cours de bail, le bailleur est tenu d'informer les locataires de tout élément susceptible de modifier la répartition des charges entre locataires. »"
     explication: "La clé appliquée à ce poste a changé par rapport à l'année précédente sans explication au dossier."
 
   R14:
@@ -159,7 +165,7 @@ regles:
     type: ambigu
     gravite: haute
     statut: a_valider
-    fondement: "Loi n° 2014-626 du 18 juin 2014 et décret n° 2014-1317 du 3 novembre 2014 : applicables aux baux conclus ou renouvelés à compter du 5 novembre 2014."
+    fondement: "Loi n° 2014-626 du 18 juin 2014, art. 21 II (L145-40-2 : baux conclus ou renouvelés à compter du 1er sept. 2014) ; décret n° 2014-1317 du 3 nov. 2014, art. 8 (R145-35 à R145-37 : baux conclus ou renouvelés à compter de sa publication, le 5 nov. 2014)."
     explication: "Le bail a été conclu (et n'a pas été renouvelé) avant le régime Pinel. Les interdictions de l'art. R145-35 ne s'appliquent pas d'office : seule compte la rédaction du bail, interprétée strictement. Conséquences : les anomalies fondées sur R145-35 sont rétrogradées en « ambiguës » ; le délai du 30 septembre (R08) et la répartition à la surface (R19) ne sont pas contrôlés."
 
   R19:
@@ -167,8 +173,8 @@ regles:
     type: ambigu
     gravite: haute
     statut: a_valider
-    fondement: "Art. L145-40-2 C. com. : dans un ensemble immobilier comportant plusieurs locataires, la répartition est fonction de la surface exploitée. (Lecture à confirmer par JM.)"
-    explication: "Le bailleur possède plusieurs lots (ou l'immeuble entier) : le bail devrait répartir les charges entre locataires selon la surface exploitée, or il prévoit une autre clé."
+    fondement: "Art. L145-40-2 C. com. : « Cette répartition est fonction de la surface exploitée. » ; art. R145-35 avant-dernier al. : la répartition « peut être conventionnellement pondérée. Ces pondérations sont portées à la connaissance des locataires. »"
+    explication: "Le bailleur possède plusieurs lots (ou l'immeuble entier) : le bail doit répartir les charges entre locataires en fonction de la surface exploitée (éventuellement pondérée), or il prévoit une autre clé."
 
   R20:
     titre: Charges de copropriété refacturées au-delà de l'appel du syndic
@@ -183,8 +189,8 @@ regles:
     type: ambigu
     gravite: moyenne
     statut: a_valider
-    fondement: "Art. 14-2 loi du 10 juillet 1965 ; art. R145-35, 1° C. com. (le fonds finance notamment de gros travaux)."
-    explication: "Le fonds de travaux est une épargne attachée au lot, qui reste acquise au copropriétaire et finance souvent de gros travaux : sa refacturation au locataire est contestable."
+    fondement: "Art. 14-2-1 loi n° 65-557 du 10 juillet 1965 (fonds de travaux : plan pluriannuel, sauvegarde de l'immeuble, économies d'énergie) ; art. R145-35, 1° C. com. si le fonds finance de grosses réparations. Aucune décision publiée trouvée sur Judilibre au 16/12/2026."
+    explication: "Le fonds de travaux finance des travaux futurs de la copropriété, souvent de grosses réparations, et reste attaché au lot : sa refacturation au locataire est contestable."
 
   R18:
     titre: Sommes prescrites

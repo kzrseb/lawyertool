@@ -45,11 +45,17 @@ def test_categories(cat, regle):
     assert len(a) == 1 and a[0].montant == 500
 
 
-def test_clause_generale():
-    d = dossier(inventaire=[], clause_generale=True)
-    r = analyser(d)
-    assert {"R01", "R02"} <= {a.regle_id for a in r}
-    assert all(a.type == TypeAnomalie.AMBIGU for a in r)
+def test_clause_generale_post_pinel_non_du():
+    # L145-40-2 : une clause générale ne vaut pas inventaire (CA Aix, 25/06/2026).
+    r = {a.regle_id: a for a in analyser(dossier(inventaire=[], clause_generale=True))}
+    assert r["R01"].type == TypeAnomalie.AMBIGU
+    assert r["R02"].type == TypeAnomalie.NON_DU
+
+
+def test_clause_generale_ante_pinel_ambigu():
+    d = dossier(inventaire=[], clause_generale=True, date_signature=date(2012, 1, 1))
+    r = [a for a in analyser(d) if a.regle_id == "R02"]
+    assert r and all(a.type == TypeAnomalie.AMBIGU for a in r)
 
 
 def test_sans_justificatif():
@@ -178,3 +184,25 @@ def test_pinel_declare_l_emporte_sur_les_dates():
     d.bail.date_signature = date(2010, 1, 1)
     r = {a.regle_id: a for a in analyser(d)}
     assert "R17" not in r and r["R03"].type == TypeAnomalie.NON_DU
+
+
+def test_deux_dates_pinel():
+    # Bail signé entre le 1/09/2014 (L145-40-2) et le 5/11/2014 (décret) : R19 oui, R08 non.
+    from lawyertool.models import Situation, PerimetreBailleur
+    d = dossier(date_signature=date(2014, 10, 1), cle_repartition=CleRepartition.CHIFFRE_AFFAIRES)
+    d.situation = Situation(perimetre_bailleur=PerimetreBailleur.IMMEUBLE_ENTIER)
+    d.decomptes[0].date_envoi = date(2024, 12, 1)
+    r = ids(d)
+    assert "R19" in r and "R08" not in r
+
+
+def test_retard_copropriete_selon_reddition():
+    from lawyertool.models import Situation, RegimePropriete
+    d = dossier()
+    d.situation = Situation(regime_propriete=RegimePropriete.COPROPRIETE)
+    d.decomptes[0].date_envoi = date(2024, 11, 15)  # après le 30/09, mais...
+    assert "R08" not in ids(d)  # ...date de reddition inconnue : pas de conclusion
+    d.decomptes[0].date_reddition_copro = date(2024, 9, 1)  # limite : 1/12/2024
+    assert "R08" not in ids(d)
+    d.decomptes[0].date_reddition_copro = date(2024, 6, 1)  # limite : 1/09/2024
+    assert "R08" in ids(d)

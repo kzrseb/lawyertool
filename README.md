@@ -46,7 +46,7 @@ déclarée en option l'emporte toujours. Si elles manquent, le rapport le signal
 |---|---|---|
 | `--propriete` | `copropriete`, `monopropriete` | Copropriété : contrôle du plafond « appel du syndic » (R20), fonds de travaux (R21). Mono-propriété : le bailleur possède forcément tout l'immeuble. |
 | `--perimetre` | `lot_unique`, `plusieurs_lots`, `immeuble_entier` | Plusieurs locataires : répartition à la surface exploitée exigée (R19), contrôle des locaux vacants (R07). Lot unique : pas de vacance à contrôler, plafond syndic. |
-| `--pinel` | `avant`, `apres` | Avant : interdictions de R145-35 rétrogradées en « ambigu », pas de contrôle du 30 septembre ni de la clé surface. Par défaut : déduit des dates de signature / renouvellement. |
+| `--pinel` | `avant`, `apres` | Avant : interdictions de R145-35 rétrogradées en « ambigu », pas de contrôle du délai de l'état récapitulatif ni de la clé surface, clause générale en « ambigu ». Par défaut : déduit des dates de signature / renouvellement. |
 
 ```bash
 lawyertool analyser mon_dossier/ --propriete copropriete --perimetre lot_unique --pinel apres -o rapport.html
@@ -69,15 +69,28 @@ Chaque dossier contient `verite.json`, la liste des anomalies que l'outil doit t
 Les dossiers couvrent les trois situations : mono-propriété, copropriété avec plusieurs lots du
 bailleur, copropriété avec le seul lot loué ; baux avant et après Pinel.
 
-Résultats actuels (30 dossiers, 154 anomalies attendues ; idem sur 4 × 50 dossiers tirés au hasard) :
+Résultats actuels (30 dossiers, 134 anomalies attendues ; idem sur 4 × 50 dossiers tirés au hasard) :
 
 | Mode | Trouvées | Fausses alertes | Montants faux |
 |---|---|---|---|
-| Moteur seul (`structure`) | 154/154 | 0 | 0 |
-| PDF → extraction sans IA → moteur | 154/154 | 0 | 0 |
+| Moteur seul (`structure`) | 134/134 | 0 | 0 |
+| PDF → extraction sans IA → moteur | 134/134 | 0 | 0 |
 
 Ces chiffres valident la logique, **pas la robustesse sur de vrais documents** : l'extracteur sans IA
 est calibré sur le format des dossiers fictifs. Les vrais dossiers passeront par l'extracteur IA.
+
+## Sources juridiques (PISTE)
+
+`lawyertool/sources/piste.py` interroge Légifrance et Judilibre via l'API PISTE :
+`chercher_article_code("Code de commerce", "L145-40-2")`, `article(id)`, `judilibre_recherche(...)`.
+Dans l'environnement cloud « lawyertool », l'identifiant PISTE est injecté par le proxy : aucun secret
+dans le code. En local, définir `PISTE_CLIENT_ID` et `PISTE_CLIENT_SECRET`.
+
+Textes et décisions utilisés : `docs/textes_officiels.md`, `docs/jurisprudence.md`.
+
+Le moteur applique deux dates Pinel distinctes : **1/09/2014** pour L145-40-2 (inventaire, surface
+exploitée) et **5/11/2014** pour R145-35 à R145-37 (charges interdites, délai de l'état récapitulatif).
+En copropriété, le délai de l'état récapitulatif court 3 mois après l'approbation des comptes par l'AG.
 
 ## Confidentialité
 

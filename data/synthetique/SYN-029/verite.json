@@ -1,6 +1,6 @@
 {
   "scenario": "aleatoire",
-  "type_immeuble": "mono",
+  "type_immeuble": "copro_lot",
   "annees_provisions": [
     2022,
     2023,
@@ -9,24 +9,52 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R15",
-      "annee": 2024,
-      "categorie": null,
-      "montant": 350.0,
+      "regle_id": "R03",
+      "annee": 2022,
+      "categorie": "gros_travaux",
+      "montant": 5000.06,
       "type": "non_du"
     },
     {
-      "regle_id": "R06",
-      "annee": 2023,
-      "categorie": "impots_bailleur",
-      "montant": 524.35,
+      "regle_id": "R05",
+      "annee": 2022,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 413.11,
       "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2023,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 421.37,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R05",
+      "annee": 2024,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 429.8,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R10",
+      "annee": 2024,
+      "categorie": "nettoyage_parties_communes",
+      "montant": 1569.15,
+      "type": "non_justifie"
+    },
+    {
+      "regle_id": "R08",
+      "annee": 2023,
+      "categorie": null,
+      "montant": null,
+      "type": "non_justifie"
     },
     {
       "regle_id": "R14",
       "annee": 2024,
-      "categorie": "gardiennage_securite",
-      "montant": 967.91,
+      "categorie": "ascenseur",
+      "montant": 134.58,
       "type": "ambigu"
     }
   ]

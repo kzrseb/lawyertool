@@ -19,211 +19,148 @@
       "regle_id": "R02",
       "annee": 2022,
       "categorie": "ascenseur",
-      "montant": 1454.76,
-      "type": "ambigu"
+      "montant": 275.71,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2022,
       "categorie": "assurance_immeuble",
-      "montant": 1189.45,
-      "type": "ambigu"
+      "montant": 525.69,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2022,
       "categorie": "eau",
-      "montant": 789.43,
-      "type": "ambigu"
+      "montant": 273.77,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2022,
-      "categorie": "electricite_parties_communes",
-      "montant": 1175.42,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2022,
-      "categorie": "entretien_parties_communes",
-      "montant": 913.14,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2022,
-      "categorie": "gardiennage_securite",
-      "montant": 7702.61,
-      "type": "ambigu"
+      "categorie": "espaces_verts",
+      "montant": 181.0,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2022,
       "categorie": "honoraires_syndic",
-      "montant": 2080.95,
-      "type": "ambigu"
+      "montant": 316.24,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2022,
       "categorie": "nettoyage_parties_communes",
-      "montant": 2793.37,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2022,
-      "categorie": "taxe_fonciere",
-      "montant": 6299.08,
-      "type": "ambigu"
+      "montant": 1149.75,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2022,
       "categorie": "teom",
-      "montant": 1739.24,
-      "type": "ambigu"
+      "montant": 432.53,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
       "categorie": "ascenseur",
-      "montant": 1492.71,
-      "type": "ambigu"
+      "montant": 282.9,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
       "categorie": "assurance_immeuble",
-      "montant": 1215.17,
-      "type": "ambigu"
+      "montant": 537.06,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
       "categorie": "eau",
-      "montant": 789.9,
-      "type": "ambigu"
+      "montant": 273.93,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
-      "categorie": "electricite_parties_communes",
-      "montant": 1179.8,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2023,
-      "categorie": "entretien_parties_communes",
-      "montant": 940.67,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2023,
-      "categorie": "gardiennage_securite",
-      "montant": 7775.44,
-      "type": "ambigu"
+      "categorie": "espaces_verts",
+      "montant": 181.68,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
       "categorie": "honoraires_syndic",
-      "montant": 2114.78,
-      "type": "ambigu"
+      "montant": 325.77,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
       "categorie": "nettoyage_parties_communes",
-      "montant": 2847.15,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2023,
-      "categorie": "taxe_fonciere",
-      "montant": 6516.94,
-      "type": "ambigu"
+      "montant": 1160.62,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2023,
       "categorie": "teom",
-      "montant": 1802.02,
-      "type": "ambigu"
+      "montant": 439.56,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
       "categorie": "ascenseur",
-      "montant": 1531.65,
-      "type": "ambigu"
+      "montant": 290.28,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
       "categorie": "assurance_immeuble",
-      "montant": 1241.45,
-      "type": "ambigu"
+      "montant": 548.67,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
       "categorie": "eau",
-      "montant": 790.36,
-      "type": "ambigu"
+      "montant": 274.09,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
-      "categorie": "electricite_parties_communes",
-      "montant": 1184.2,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2024,
-      "categorie": "entretien_parties_communes",
-      "montant": 969.02,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2024,
-      "categorie": "gardiennage_securite",
-      "montant": 7848.96,
-      "type": "ambigu"
+      "categorie": "espaces_verts",
+      "montant": 182.36,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
       "categorie": "honoraires_syndic",
-      "montant": 2149.16,
-      "type": "ambigu"
+      "montant": 335.59,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
       "categorie": "nettoyage_parties_communes",
-      "montant": 2901.97,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2024,
-      "categorie": "taxe_fonciere",
-      "montant": 6742.34,
-      "type": "ambigu"
+      "montant": 1171.6,
+      "type": "non_du"
     },
     {
       "regle_id": "R02",
       "annee": 2024,
       "categorie": "teom",
-      "montant": 1867.07,
-      "type": "ambigu"
+      "montant": 446.71,
+      "type": "non_du"
     }
   ]
 }

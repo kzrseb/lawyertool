@@ -46,6 +46,7 @@
       "date_envoi": "2023-03-22",
       "surface_repartition_m2": 600.0,
       "charges_syndic_lot": null,
+      "date_reddition_copro": "2023-02-28",
       "postes": [
         {
           "libelle": "Assurance multirisque immeuble",
@@ -153,6 +154,7 @@
       "date_envoi": "2024-03-22",
       "surface_repartition_m2": 600.0,
       "charges_syndic_lot": null,
+      "date_reddition_copro": "2024-02-18",
       "postes": [
         {
           "libelle": "Assurance multirisque immeuble",
@@ -260,6 +262,7 @@
       "date_envoi": "2025-05-25",
       "surface_repartition_m2": 600.0,
       "charges_syndic_lot": null,
+      "date_reddition_copro": "2025-04-13",
       "postes": [
         {
           "libelle": "Assurance multirisque immeuble",

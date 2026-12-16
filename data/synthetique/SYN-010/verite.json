@@ -9,38 +9,52 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R14",
+      "regle_id": "R06",
+      "annee": 2022,
+      "categorie": "impots_bailleur",
+      "montant": 2563.26,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R12",
       "annee": 2024,
-      "categorie": "honoraires_syndic",
-      "montant": 1120.53,
+      "categorie": "chauffage_climatisation",
+      "montant": 1492.41,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R13",
+      "annee": 2024,
+      "categorie": "chauffage_climatisation",
+      "montant": null,
       "type": "ambigu"
     },
     {
-      "regle_id": "R08",
-      "annee": 2022,
+      "regle_id": "R15",
+      "annee": 2023,
       "categorie": null,
-      "montant": null,
-      "type": "non_justifie"
+      "montant": 350.0,
+      "type": "non_du"
     },
     {
       "regle_id": "R05",
       "annee": 2022,
       "categorie": "honoraires_gestion_loyers",
-      "montant": 3825.17,
+      "montant": 2609.17,
       "type": "non_du"
     },
     {
       "regle_id": "R05",
       "annee": 2023,
       "categorie": "honoraires_gestion_loyers",
-      "montant": 3901.67,
+      "montant": 2661.36,
       "type": "non_du"
     },
     {
       "regle_id": "R05",
       "annee": 2024,
       "categorie": "honoraires_gestion_loyers",
-      "montant": 3979.71,
+      "montant": 2714.58,
       "type": "non_du"
     }
   ]

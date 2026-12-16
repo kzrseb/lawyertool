@@ -1,6 +1,6 @@
 {
   "scenario": "aleatoire",
-  "type_immeuble": "copro_lot",
+  "type_immeuble": "mono",
   "annees_provisions": [
     2022,
     2023,
@@ -12,8 +12,8 @@
     {
       "regle_id": "R14",
       "annee": 2024,
-      "categorie": "espaces_verts",
-      "montant": 121.64,
+      "categorie": "entretien_parties_communes",
+      "montant": 171.87,
       "type": "ambigu"
     },
     {
@@ -24,25 +24,32 @@
       "type": "non_justifie"
     },
     {
-      "regle_id": "R08",
-      "annee": 2023,
+      "regle_id": "R15",
+      "annee": 2022,
       "categorie": null,
-      "montant": null,
-      "type": "non_justifie"
-    },
-    {
-      "regle_id": "R03",
-      "annee": 2023,
-      "categorie": "gros_travaux",
-      "montant": 4941.88,
+      "montant": 350.0,
       "type": "non_du"
     },
     {
-      "regle_id": "R21",
+      "regle_id": "R02",
       "annee": 2022,
-      "categorie": "fonds_travaux",
-      "montant": 590.02,
-      "type": "ambigu"
+      "categorie": "honoraires_syndic",
+      "montant": 282.06,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2023,
+      "categorie": "honoraires_syndic",
+      "montant": 291.26,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R02",
+      "annee": 2024,
+      "categorie": "honoraires_syndic",
+      "montant": 300.75,
+      "type": "non_du"
     }
   ]
 }

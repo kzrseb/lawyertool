@@ -138,6 +138,7 @@ def extraire_decompte(doc: Document) -> Decompte:
         annee=annee,
         date_envoi=_date(re.search(r"Établi le " + RE_DATE, t)),
         surface_repartition_m2=_nombre(r"Surface de répartition : ([\d  ,.]+) m", t),
+        date_reddition_copro=_date(re.search(r"approuvés par l'assemblée générale le " + RE_DATE, t)),
         charges_syndic_lot=_nombre(r"appelées par le syndic[^:]*: ([\d  ,.]+)", t),
         postes=postes,
         provisions_versees=_nombre(r"Provisions versées : ([\d  ,.]+)", t),

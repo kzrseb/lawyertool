@@ -4,72 +4,29 @@
   "annees_provisions": [
     2022,
     2023,
-    2024,
-    2025
+    2024
   ],
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R05",
-      "annee": 2022,
-      "categorie": "honoraires_gestion_loyers",
-      "montant": 421.83,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R05",
-      "annee": 2023,
-      "categorie": "honoraires_gestion_loyers",
-      "montant": 430.27,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R05",
+      "regle_id": "R14",
       "annee": 2024,
-      "categorie": "honoraires_gestion_loyers",
-      "montant": 438.88,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R21",
-      "annee": 2024,
-      "categorie": "fonds_travaux",
-      "montant": 656.5,
+      "categorie": "teom",
+      "montant": 158.27,
       "type": "ambigu"
     },
     {
-      "regle_id": "R02",
-      "annee": 2022,
-      "categorie": "gardiennage_securite",
-      "montant": 2471.92,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
+      "regle_id": "R15",
       "annee": 2023,
-      "categorie": "gardiennage_securite",
-      "montant": 2517.21,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2024,
-      "categorie": "gardiennage_securite",
-      "montant": 2563.33,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R09",
-      "annee": 2025,
       "categorie": null,
-      "montant": 6280.0,
-      "type": "non_justifie"
+      "montant": 350.0,
+      "type": "non_du"
     },
     {
-      "regle_id": "R06",
-      "annee": 2024,
-      "categorie": "impots_bailleur",
-      "montant": 494.67,
+      "regle_id": "R03",
+      "annee": 2023,
+      "categorie": "gros_travaux",
+      "montant": 4508.62,
       "type": "non_du"
     }
   ]

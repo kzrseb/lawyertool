@@ -75,7 +75,7 @@ categories:
     mots_cles: [vetuste, mise en conformite, mise aux normes, accessibilite]
   fonds_travaux:
     libelle: Cotisation au fonds de travaux de la copropriété (loi ALUR)
-    a_verifier: "Art. 14-2 loi n° 65-557 du 10 juillet 1965 ; art. R145-35, 1° C. com. si le fonds finance de gros travaux"
+    a_verifier: "Art. 14-2-1 loi n° 65-557 du 10 juillet 1965 ; art. R145-35, 1° C. com. si le fonds finance de grosses réparations"
     mots_cles: [fonds de travaux, fonds travaux, cotisation alur, fonds alur]
   frais_divers:
     libelle: Frais divers / non détaillés

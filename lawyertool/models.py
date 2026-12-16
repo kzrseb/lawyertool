@@ -110,6 +110,8 @@ class Decompte(BaseModel):
     surface_repartition_m2: float | None = None
     # Copropriété : total des charges appelées par le syndic pour le(s) lot(s) loué(s) (relevé individuel).
     charges_syndic_lot: float | None = None
+    # Copropriété : date d'approbation des comptes (reddition des charges) par l'assemblée générale.
+    date_reddition_copro: date | None = None
     postes: list[PosteCharge] = Field(default_factory=list)
     provisions_versees: float | None = None
     solde_annonce: float | None = Field(None, description="> 0 : le locataire doit payer ; < 0 : remboursement")

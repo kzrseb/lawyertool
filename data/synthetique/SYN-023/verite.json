@@ -1,6 +1,6 @@
 {
   "scenario": "aleatoire",
-  "type_immeuble": "copro_plusieurs",
+  "type_immeuble": "mono",
   "annees_provisions": [
     2022,
     2023,
@@ -9,38 +9,52 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R04",
-      "annee": 2022,
-      "categorie": "travaux_vetuste_conformite",
-      "montant": 4891.52,
+      "regle_id": "R06",
+      "annee": 2023,
+      "categorie": "impots_bailleur",
+      "montant": 176.72,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R12",
+      "annee": 2024,
+      "categorie": "chauffage_climatisation",
+      "montant": 57.41,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R13",
+      "annee": 2024,
+      "categorie": "chauffage_climatisation",
+      "montant": null,
       "type": "ambigu"
     },
     {
-      "regle_id": "R02",
+      "regle_id": "R05",
       "annee": 2022,
-      "categorie": "assurance_immeuble",
-      "montant": 3108.61,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 247.91,
       "type": "non_du"
     },
     {
-      "regle_id": "R02",
+      "regle_id": "R05",
       "annee": 2023,
-      "categorie": "assurance_immeuble",
-      "montant": 3155.44,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 252.87,
       "type": "non_du"
     },
     {
-      "regle_id": "R02",
+      "regle_id": "R05",
       "annee": 2024,
-      "categorie": "assurance_immeuble",
-      "montant": 3202.99,
+      "categorie": "honoraires_gestion_loyers",
+      "montant": 257.93,
       "type": "non_du"
     },
     {
-      "regle_id": "R14",
+      "regle_id": "R16",
       "annee": 2024,
-      "categorie": "ascenseur",
-      "montant": 855.4,
+      "categorie": "frais_divers",
+      "montant": 41.02,
       "type": "ambigu"
     }
   ]

@@ -9,46 +9,25 @@
   "date_analyse": "2026-11-15",
   "attendu": [
     {
-      "regle_id": "R02",
-      "annee": 2022,
-      "categorie": "chauffage_climatisation",
-      "montant": 345.52,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2023,
-      "categorie": "chauffage_climatisation",
-      "montant": 357.23,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R02",
-      "annee": 2024,
-      "categorie": "chauffage_climatisation",
-      "montant": 369.33,
-      "type": "non_du"
-    },
-    {
-      "regle_id": "R21",
-      "annee": 2024,
-      "categorie": "fonds_travaux",
-      "montant": 273.65,
-      "type": "ambigu"
-    },
-    {
-      "regle_id": "R03",
-      "annee": 2022,
-      "categorie": "gros_travaux",
-      "montant": 901.68,
-      "type": "non_du"
-    },
-    {
       "regle_id": "R06",
       "annee": 2022,
       "categorie": "impots_bailleur",
-      "montant": 157.71,
+      "montant": 646.69,
       "type": "non_du"
+    },
+    {
+      "regle_id": "R15",
+      "annee": 2024,
+      "categorie": null,
+      "montant": 350.0,
+      "type": "non_du"
+    },
+    {
+      "regle_id": "R14",
+      "annee": 2024,
+      "categorie": "taxe_bureaux",
+      "montant": 327.96,
+      "type": "ambigu"
     }
   ]
 }

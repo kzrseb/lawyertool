@@ -64,6 +64,8 @@ class ExtractionDecompte(BaseModel):
     annee: int
     date_envoi: str | None = Field(description="AAAA-MM-JJ ou null")
     surface_repartition_m2: float | None
+    date_reddition_copro: str | None = Field(
+        description="Copropriété : date d'approbation des comptes de copropriété par l'AG (AAAA-MM-JJ), ou null")
     charges_syndic_lot: float | None = Field(
         description="Copropriété : total appelé par le syndic pour le lot, s'il figure au document")
     postes: list[ExtractionPoste]
@@ -166,6 +168,7 @@ def extraire_dossier(
                 annee=e.annee,
                 date_envoi=_d(e.date_envoi),
                 surface_repartition_m2=e.surface_repartition_m2,
+                date_reddition_copro=_d(e.date_reddition_copro),
                 charges_syndic_lot=e.charges_syndic_lot,
                 provisions_versees=e.provisions_versees,
                 solde_annonce=e.solde_annonce,

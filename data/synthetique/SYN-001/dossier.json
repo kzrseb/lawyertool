@@ -46,6 +46,7 @@
       "date_envoi": "2023-04-28",
       "surface_repartition_m2": 2400.0,
       "charges_syndic_lot": null,
+      "date_reddition_copro": null,
       "postes": [
         {
           "libelle": "Contrat d'entretien ascenseur",
@@ -153,6 +154,7 @@
       "date_envoi": "2024-03-13",
       "surface_repartition_m2": 2400.0,
       "charges_syndic_lot": null,
+      "date_reddition_copro": null,
       "postes": [
         {
           "libelle": "Contrat d'entretien ascenseur",
@@ -260,6 +262,7 @@
       "date_envoi": "2025-05-15",
       "surface_repartition_m2": 2400.0,
       "charges_syndic_lot": null,
+      "date_reddition_copro": null,
       "postes": [
         {
           "libelle": "Contrat d'entretien ascenseur",

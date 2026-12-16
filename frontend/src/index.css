@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+
+  --color-papier: #f7f5f0;
+  --color-carte: #ffffff;
+  --color-encre: #16202f;
+  --color-encre-2: #3b4556;
+  --color-gris: #6b7383;
+  --color-ligne: #e4e0d7;
+  --color-ligne-2: #efece5;
+
+  --color-marine: #14213d;
+  --color-marine-2: #22335a;
+  --color-or: #b08a4a;
+
+  --color-du: #b3261e;
+  --color-du-fond: #fbeceb;
+  --color-justif: #9a5b00;
+  --color-justif-fond: #fdf3e1;
+  --color-ambigu: #1f4e9c;
+  --color-ambigu-fond: #eaf0fb;
+  --color-ok: #1f7a4d;
+  --color-ok-fond: #e7f4ec;
+}
+
+html { background: var(--color-papier); color: var(--color-encre); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.chiffres { font-variant-numeric: tabular-nums; }
+::selection { background: #d9c7a3; }
+input[type="number"]::-webkit-inner-spin-button { opacity: .4; }

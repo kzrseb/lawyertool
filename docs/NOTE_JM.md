@@ -1,7 +1,8 @@
 # Note pour JM — règles à valider
 
-Les 21 règles sont dans `lawyertool/regles.yaml`. Les textes ont été rédigés **sans accès à Légifrance**
-depuis l'environnement de développement : chaque référence est à vérifier.
+Les 21 règles sont dans `lawyertool/regles.yaml`. Les fondements ont été **vérifiés le 13/12/2026 sur
+Légifrance et Judilibre** (API PISTE). Textes en vigueur : `docs/textes_officiels.md`. Décisions :
+`docs/jurisprudence.md`. L'interprétation reste à valider.
 
 Pour chaque règle, il suffit de dire : **valide / à corriger (comment) / à supprimer**.
 
@@ -15,7 +16,7 @@ Pour chaque règle, il suffit de dire : **valide / à corriger (comment) / à su
 | R06 | Impôts du bailleur (CET, CFE…) | non dû | R145-35 3° |
 | R07 | Charges des locaux vacants | non dû | R145-35 5° |
 | R08 | État récapitulatif après le 30/09 N+1 | non justifié | L145-40-2, R145-36 |
-| R09 | Provisions payées sans régularisation | non justifié | jurisprudence |
+| R09 | Provisions payées sans régularisation | non justifié | 1353 C. civ. ; Cass. 3e civ. 19-14.168, 24-14.982 |
 | R10 | Poste sans justificatif | non justifié | R145-36, 1353 C. civ. |
 | R11 | Clé de répartition absente du bail | ambigu | L145-40-2 |
 | R12 | Clé appliquée ≠ clé du bail | non dû | 1103 C. civ. |
@@ -42,36 +43,92 @@ Pour chaque règle, il suffit de dire : **valide / à corriger (comment) / à su
 
 ## Réponses apportées par les textes (16/12/2026, via Légifrance et Judilibre)
 
-Textes complets : `docs/textes_officiels.md`. Décisions : `docs/jurisprudence.md`.
+1. **Clé de répartition** : le brief dit « rien n'est imposé par défaut », mais L145-40-2 prévoit une
+   répartition « en fonction de la surface exploitée ». Quelle lecture retenir ?
+2. **Retard de l'état récapitulatif (R08)** : quelle sanction ? Perte du droit au solde, ou simple irrégularité ?
+3. **Clause générale sans inventaire (R01/R02)** : tout est-il non dû, ou faut-il apprécier au cas par cas ?
+   Aujourd'hui l'outil classe en « ambigu ».
+4. **Date d'entrée en vigueur** : 5 novembre 2014 pour L145-40-2 *et* R145-35, ou dates distinctes ?
+5. **Seuil de hausse (R14)** : 25 % par défaut. Quel seuil lui paraît utile ?
+6. **Taxe foncière** : refacturable seulement si le bail la cite expressément — confirmer.
+7. **Honoraires de syndic** : refacturables s'ils sont à l'inventaire, hors part « gestion locative » ?
+8. **Copropriété, lot unique** : le plafond « ce que le syndic a appelé » (R20) est-il le bon contrôle ?
+   Quels postes du relevé du syndic sont, selon lui, jamais refacturables (ex. honoraires de syndic pour
+   travaux, frais de contentieux du syndicat) ?
+9. **Fonds de travaux (R21)** : non dû d'office, ou ambigu ?
+10. **Avant Pinel** : quelles règles garder ? L'outil garde R02 (clause expresse), R09, R10, R12, R15 ;
+    il rétrograde R03-R07 et supprime R08, R19. D'accord ?
+11. **Pinel** : retenir la date du décret (5/11/2014) pour tout, ou 1/09/2014 pour l'art. L145-40-2 ?
+12. **Règles manquantes** : quelles vérifications fait-il à la main qui ne sont pas dans la liste ?
 
-| Question initiale | Ce que disent les textes | Ce que fait l'outil |
-|---|---|---|
-| Clé de répartition | L145-40-2 : dans un ensemble à plusieurs locataires, « cette répartition est fonction de la surface exploitée ». R145-35 permet une pondération conventionnelle portée à la connaissance des locataires. | R19 si plusieurs locataires et clé autre que la surface (ambigu, car pondération possible). |
-| Sanction du retard (R08) | Cass. 3e civ., 29 janv. 2026, n° 24-16.270 : le retard n'oblige pas à restituer les provisions si le bailleur justifie des charges. | R08 = argument de négociation, pas de récupération automatique. |
-| Délai en copropriété | R145-36 : 3 mois après la reddition des charges de copropriété. | R08 utilise la date d'approbation des comptes par l'AG ; pas d'alerte si elle est inconnue. |
-| Clause générale sans inventaire | CA Aix, 25 juin 2026, n° 22/03233 (« tous impôts » ≠ inventaire) ; Cass. 3e civ., 19 déc. 2012, n° 11-25.414. | R02 = **non dû** si bail soumis à L145-40-2, **ambigu** avant. |
-| Date d'entrée en vigueur | Deux dates : L145-40-2 au 1/09/2014 (loi 2014-626, art. 21 II) ; R145-35 à R145-37 au 5/11/2014 (décret 2014-1317, art. 8). | Le moteur applique les deux dates séparément. |
-| Taxe foncière | Imputable (R145-35 3°) mais seulement si le bail la stipule (Cass. 2012 pour la TEOM, raisonnement identique) ; l'inventaire peut la viser par catégorie (CA Versailles, 20 juin 2024). | R02 si absente de l'inventaire, avec la réserve « catégorie large ». |
-| Fonds de travaux | Art. 14-2-1 loi 1965 (et non 14-2). Il finance des travaux, dont souvent des gros travaux (606). | R21 = ambigu. |
+## Réponses tirées des textes et de la jurisprudence (13/12/2026)
 
-## Questions qui restent pour JM
+Ce sont des éléments de réponse. La décision reste à JM.
 
-1. **Seuil de hausse (R14)** : 25 % par défaut. Quel seuil est utile en pratique ?
-2. **Honoraires de syndic** : refacturables s'ils sont à l'inventaire, hors part « gestion locative » ?
-3. **Copropriété, lot unique** : le plafond « ce que le syndic a appelé » (R20) est-il le bon contrôle ?
-   Quels postes du relevé du syndic ne sont jamais refacturables (honoraires de syndic pour travaux,
-   frais de contentieux du syndicat…) ?
-4. **Fonds de travaux (R21)** : ambigu, ou non dû d'office ?
-5. **Avant Pinel** : l'outil garde R02 (clause expresse), R09, R10, R12, R15 ; il rétrograde R03-R07 en
-   « ambigu » et supprime R08 et R19. D'accord ?
-6. **R08** : faut-il le garder en « non justifié » ou le passer en « ambigu » depuis l'arrêt du 29/01/2026 ?
-7. **Règles manquantes** : quelles vérifications fait-il à la main qui ne sont pas dans la liste ?
+1. **Clé de répartition** : L145-40-2 al. 3 est impératif : « dans un ensemble immobilier comportant
+   plusieurs locataires, le contrat de location précise la répartition […]. Cette répartition est fonction
+   de la surface exploitée. » R145-35 (avant-dernier al.) permet une **pondération conventionnelle**,
+   portée à la connaissance des locataires. Sans stipulation, la surface exploitée s'applique (CA Reims,
+   26 mai 2026, RG 25/00565). Le « rien n'est imposé » du brief ne vaut donc que pour un **lot unique**
+   (un seul locataire). Les impôts doivent correspondre « strictement au local occupé » et à la quote-part
+   des parties communes nécessaires à l'exploitation.
+2. **Retard de l'état récapitulatif (R08)** : tranché. Le bailleur en retard **n'est pas tenu de restituer
+   les provisions** s'il justifie, même devant le juge, l'existence et le montant des charges (Cass. 3e civ.,
+   29 janv. 2026, n° 24-16.270, publié). Seuls des dommages-intérêts sont possibles (CA Versailles, 24 mars
+   2026 : 1 500 €). R145-36 prévoit aussi un **délai propre à la copropriété** (trois mois après la
+   reddition des charges du syndic), désormais contrôlé par l'outil (M1, codé).
+3. **Clause générale sans inventaire** : la jurisprudence exige une clause « claire et précise » pour
+   chaque impôt ou taxe (TEOM : Cass. 3e civ., 16 mai 2024, n° 22-19.830 ; taxes d'urbanisme : 25 janv. 2023,
+   n° 21-17.985). Pour un bail ancien, une clause « toutes charges, quelle qu'en soit la nature », assortie
+   d'exclusions, a été jugée efficace pour des charges courantes (3 juin 2021, n° 20-14.160). L'absence
+   d'inventaire ne rend pas le bail nul (19 nov. 2026, n° 25-17.523). Le « au cas par cas » est donc
+   justifié : non dû pour impôts et taxes non cités ; ambigu pour les charges courantes.
+4. **Dates d'entrée en vigueur** : **distinctes**. L145-40-2 s'applique aux baux conclus ou renouvelés
+   à compter du **1er septembre 2014** (loi 2014-626, art. 21 II : « premier jour du troisième mois suivant
+   la promulgation », loi du 18 juin 2014). R145-35 à R145-37 s'appliquent à compter du **5 novembre 2014**,
+   date de publication du décret au JO (décret 2014-1317, art. 8 ; Cass. 3e civ., 17 juin 2021,
+   n° 20-12.844, publié).
+6. **Taxe foncière** : R145-35 3° permet de l'imputer. L145-40-2 impose qu'elle figure à l'inventaire. La
+   jurisprudence exige une clause expresse (CA Aix, 25 juin 2026 ; CA Grenoble, 23 avr. 2026 :
+   l'inventaire annexé l'emporte sur les conditions générales). Le bailleur doit communiquer l'avis
+   d'imposition (CA Grenoble, 19 nov. 2026). **Confirmé.**
+7. **Honoraires de syndic** : R145-35 4° ne vise que les honoraires « liés à la gestion des loyers ».
+   Les autres honoraires sont refacturables s'ils sont **expressément** prévus (Cass. 3e civ., 11 mars 2021,
+   n° 20-11.746 ; CA Nîmes, 9 oct. 2026 : honoraires de gestion technique non dus sans mention).
+   Honoraires liés à des travaux de l'art. 606 : interdits (R145-35 1°).
+9. **Fonds de travaux (R21)** : l'article a changé. Le fonds est à l'**art. 14-2-1** de la loi de 1965
+   depuis le 1er janvier 2023 (l'art. 14-2 traite désormais du plan pluriannuel de travaux). Il n'est
+   obligatoire que dans les immeubles « à destination totale ou partielle d'habitation ». Les sommes
+   versées « entrent définitivement […] dans le patrimoine du syndicat » (III). Aucune décision récente
+   trouvée sur sa refacturation au locataire commercial : « ambigu » reste prudent.
+11. **Date Pinel** : voir 4. Proposition : 1/09/2014 pour R01, R02, R08 (inventaire, état récapitulatif)
+    et R19 (surface exploitée) ; 5/11/2014 pour les interdictions R03 à R07 et le délai du 30 septembre
+    (R145-36). **Codé (M2)** : R19 et la clause générale suivent le 1/09/2014 ; R03 à R07 et R08 suivent le 5/11/2014.
+    Reste à trancher : R08 relève-t-il du 1/09 (état récapitulatif, L145-40-2) ou du 5/11 (délai R145-36) ?
+    L'outil retient le 5/11, date du texte qui fixe le délai.
 
-## Règles proposées (pas encore codées, à valider)
+Les questions 5, 8, 10 et 12 restent ouvertes : aucun texte ne les tranche.
 
-| Id | Contrôle | Fondement |
-|---|---|---|
-| R22 | Taxe foncière refacturée au-delà du local occupé et de la quote-part de parties communes nécessaires | L145-40-2 ; CA Montpellier, 28 mars 2023, n° 20/05424 |
-| R23 | État prévisionnel et état récapitulatif triennal des travaux non communiqués | L145-40-2 ; R145-37 |
-| R24 | Pondération de la répartition non portée à la connaissance du locataire | R145-35 |
-| R25 | Justificatifs demandés et non communiqués (et pas seulement « tenus à disposition ») | R145-36 ; Cass. 3e civ., 29 janv. 2026, n° 24-14.982 |
+## Règles manquantes proposées (non codées)
+
+| Id | Règle proposée | Type | Fondement |
+|---|---|---|---|
+| M1 (codé) | Copropriété : état récapitulatif au-delà de 3 mois après la reddition des charges du syndic (au lieu du 30/09) | non justifié | R145-36 |
+| M2 (codé) | Deux dates Pinel : 1/09/2014 (L145-40-2) et 5/11/2014 (R145-35 à 37) | paramètre | loi 2014-626 art. 21 II ; décret 2014-1317 art. 8 |
+| M3 | Impôts (taxe foncière) répartis sur une base autre que le local occupé + parties communes nécessaires (ex. revenu cadastral de tout le centre) | ambigu | L145-40-2 al. 3 ; CA Reims 25/00565 |
+| M4 | Contradiction entre les conditions générales et l'inventaire annexé : retenir la lecture favorable au locataire | non dû | L145-40-2 ; art. 1190 C. civ. ; CA Grenoble 25/00545 |
+| M5 | Justificatifs demandés par le locataire et non adressés (seulement « tenus à disposition ») | non justifié | R145-36 ; Cass. 24-14.982 |
+| M6 | Charge, impôt ou taxe **nouveau** en cours de bail sans information du locataire | ambigu | L145-40-2 al. 1, dernière phrase |
+| M7 | États triennaux des travaux (prévisionnel et réalisé) non communiqués | ambigu (signal) | L145-40-2 al. 2 ; R145-37 ; CA Paris 22/09638 |
+| M8 | Fonds de travaux refacturé alors que l'immeuble n'a aucune destination d'habitation (fonds non obligatoire) | ambigu | art. 14-2-1 loi 1965 |
+| M9 | Charges exorbitantes : signaler pour la négociation du loyer au renouvellement (minoration de la valeur locative) | info | Cass. 3e civ. 25-17.245 |
+
+## Mise à jour du 16/12/2026 (moteur)
+
+- **M1 codé** : en copropriété, R08 compare la date d'envoi à la date d'approbation des comptes par l'AG
+  + 3 mois. Si cette date n'apparaît pas dans les pièces, pas d'alerte (on ne conclut pas sans la date).
+- **M2 codé** : deux dates distinctes (paramètres `date_L145_40_2` et `date_regime_pinel` dans `regles.yaml`).
+- **Clause générale (R02)** : pour un bail soumis à L145-40-2, chaque poste facturé est classé **non dû**
+  (une formule générale ne vaut pas inventaire : CA Aix, 25 juin 2026, n° 22/03233) ; avant, **ambigu**.
+  Question pour JM : faut-il garder « ambigu » pour les charges courantes même après Pinel, et « non dû »
+  seulement pour les impôts et taxes (lecture prudente du point 3) ?

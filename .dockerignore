@@ -1,0 +1,7 @@
+frontend/node_modules
+lawyertool/web/static
+var
+data
+dossiers_reels
+.git
+**/__pycache__

@@ -47,7 +47,32 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("racine", type=Path)
     e.add_argument("--mode", choices=["structure", "heuristique", "ia"], default="structure")
 
+    w = sub.add_parser("web", help="Application web")
+    wsub = w.add_subparsers(dest="web_cmd", required=True)
+    ws = wsub.add_parser("serve", help="Lancer le serveur web")
+    ws.add_argument("--hote", default="127.0.0.1")
+    ws.add_argument("--port", type=int, default=8000)
+    wu = wsub.add_parser("utilisateur", help="Créer un compte")
+    wu.add_argument("--email", required=True)
+    wu.add_argument("--nom", required=True)
+    wu.add_argument("--cabinet", required=True)
+
     args = ap.parse_args(argv)
+
+    if args.cmd == "web":
+        from .web.db import initialiser
+        initialiser()
+        if args.web_cmd == "serve":
+            import uvicorn
+            uvicorn.run("lawyertool.web.app:app", host=args.hote, port=args.port)
+            return 0
+        import getpass
+        import os
+        from .web.auth import creer_utilisateur
+        mdp = os.environ.get("LAWYERTOOL_MDP") or getpass.getpass("Mot de passe (10 caractères min.) : ")
+        creer_utilisateur(args.email, args.nom, mdp, args.cabinet)
+        print(f"Compte créé : {args.email} ({args.cabinet})")
+        return 0
 
     if args.cmd == "analyser":
         if args.extracteur == "ia":

@@ -186,3 +186,10 @@ def anomalies_gardees(row) -> tuple[Dossier, list[Anomalie], dict]:
                for a in r["anomalies"] if a["decision"] != "ecartee"]
     notes = {i: a["note"] for i, a in enumerate(x for x in r["anomalies"] if x["decision"] != "ecartee")}
     return dossier, gardees, notes
+
+
+def ambigus_retenus(row) -> list[Anomalie]:
+    """Points « à trancher » que l'avocat a retenus : ils rejoignent la lettre au bailleur."""
+    r = resultat(row) or {"anomalies": []}
+    return [Anomalie.model_validate({k: v for k, v in a.items() if k not in ("cle", "decision", "note", "liens")})
+            for a in r["anomalies"] if a["type"] == "ambigu" and a["decision"] == "retenue" and not a["prescrit"]]

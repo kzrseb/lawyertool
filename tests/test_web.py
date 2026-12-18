@@ -63,6 +63,17 @@ def test_parcours(client):
     assert r2["totaux"]["non_du"] < res["totaux"]["non_du"]
     assert r2["compte"]["ecartee"] == 1
 
+    # Un point « à trancher » retenu part dans la lettre
+    amb = next((x for x in res["anomalies"] if x["type"] == "ambigu" and not x["prescrit"]), None)
+    if amb:
+        import io
+        from docx import Document
+        texte = lambda: "\n".join(p.text for p in Document(io.BytesIO(
+            client.get(f"/api/dossiers/{did}/export/lettre.docx").content)).paragraphs)
+        assert "Autres sommes contestées" not in texte()
+        client.put(f"/api/dossiers/{did}/decisions/{amb['cle']}", json={"decision": "retenue", "note": ""})
+        assert "Autres sommes contestées" in texte()
+
     # Exports
     for nom in ("rapport.docx", "lettre.docx", "rapport.html"):
         e = client.get(f"/api/dossiers/{did}/export/{nom}")

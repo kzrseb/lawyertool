@@ -1,4 +1,3 @@
-import { Scale } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { api, ErreurApi } from "../api";
@@ -28,28 +27,28 @@ export default function Connexion() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-[1.1fr_1fr]">
-      <div className="hidden lg:flex flex-col justify-between bg-marine text-white p-12">
+      <div className="hidden lg:flex flex-col justify-between bg-foret text-[#f3efe7] p-12">
         <div className="flex items-center gap-2.5">
-          <span className="grid place-items-center size-9 rounded-lg bg-white/10"><Scale className="size-5 text-or" /></span>
-          <span className="font-serif text-xl">lawyertool</span>
+          <span className="font-serif text-2xl font-bold text-or">lt</span>
+          <span className="font-serif text-xl font-semibold">lawyertool</span>
         </div>
         <div className="max-w-md">
-          <p className="font-serif text-[34px] leading-tight">Ce que le locataire ne doit pas, chiffré et fondé.</p>
-          <p className="mt-5 text-white/65 leading-relaxed">
+          <p className="font-serif text-[36px] leading-tight font-bold tracking-tight">Ce que le locataire ne doit pas, chiffré et fondé.</p>
+          <p className="mt-5 text-[#f3efe7]/80 leading-relaxed">
             Déposez le bail et les décomptes. L'outil relève les charges non dues, non justifiées ou ambiguës,
             chacune rattachée à sa clause et à son texte.
           </p>
         </div>
-        <ul className="grid grid-cols-3 gap-4 text-sm text-white/70">
-          <li><span className="block font-serif text-2xl text-or">21</span>règles de contrôle</li>
-          <li><span className="block font-serif text-2xl text-or">L145-40-2</span>R145-35 et suivants</li>
-          <li><span className="block font-serif text-2xl text-or">Word</span>rapport et lettre</li>
+        <ul className="grid grid-cols-3 gap-4 text-sm text-[#f3efe7]/80">
+          <li><span className="block font-serif text-2xl font-bold text-or">21</span>règles de contrôle</li>
+          <li><span className="block font-serif text-2xl font-bold text-or">L145-40-2</span>R145-35 et suivants</li>
+          <li><span className="block font-serif text-2xl font-bold text-or">Word</span>rapport et lettre</li>
         </ul>
       </div>
       <div className="flex items-center justify-center p-6">
         <form onSubmit={envoyer} className="w-full max-w-sm">
-          <h1 className="font-serif text-3xl">Connexion</h1>
-          <p className="text-gris mt-1.5 mb-8 text-sm">Accès réservé aux membres du cabinet.</p>
+          <h1 className="font-serif text-3xl font-bold tracking-tight">Connexion</h1>
+          <p className="text-encre-2 mt-1.5 mb-8">Accès réservé aux membres du cabinet.</p>
           <div className="space-y-4">
             <Champ label="Adresse email">
               <Saisie type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />

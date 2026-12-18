@@ -1,35 +1,51 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Titres : police d'affichage. Le nom « serif » est gardé pour ne pas toucher à toutes les classes. */
+  --font-serif: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  --color-papier: #f7f5f0;
+  --color-papier: #fbf8f3;
+  --color-papier-2: #f6f1e8;
   --color-carte: #ffffff;
-  --color-encre: #16202f;
-  --color-encre-2: #3b4556;
-  --color-gris: #6b7383;
-  --color-ligne: #e4e0d7;
-  --color-ligne-2: #efece5;
+  --color-encre: #1d2b28;
+  --color-encre-2: #4a5a56;
+  --color-gris: #5c6b67;
+  --color-ligne: #e7e1d6;
+  --color-ligne-2: #f1ece3;
 
-  --color-marine: #14213d;
-  --color-marine-2: #22335a;
-  --color-or: #b08a4a;
+  /* Action principale, liens, focus */
+  --color-marine: #12695f;
+  --color-marine-2: #0b4a43;
+  /* Barre de navigation */
+  --color-foret: #17322e;
+  --color-foret-2: #2c4a45;
+  /* Accent chaleureux */
+  --color-or: #f2b8a0;
 
-  --color-du: #b3261e;
-  --color-du-fond: #fbeceb;
-  --color-justif: #9a5b00;
-  --color-justif-fond: #fdf3e1;
-  --color-ambigu: #1f4e9c;
-  --color-ambigu-fond: #eaf0fb;
-  --color-ok: #1f7a4d;
-  --color-ok-fond: #e7f4ec;
+  /* Code couleur des sommes : le même partout */
+  --color-du: #12695f;
+  --color-du-fond: #e2f1ee;
+  --color-justif: #a9541f;
+  --color-justif-vif: #e8925a;
+  --color-justif-fond: #fcebdd;
+  --color-ambigu: #5e4db2;
+  --color-ambigu-vif: #8c7bd1;
+  --color-ambigu-fond: #ece8f8;
+
+  --color-ok: #237047;
+  --color-ok-vif: #2f8f5b;
+  --color-ok-fond: #e5f3ea;
+  --color-erreur: #b4423a;
+  --color-erreur-fond: #fbeae8;
 }
 
 html { background: var(--color-papier); color: var(--color-encre); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-size: 15px; }
 .chiffres { font-variant-numeric: tabular-nums; }
-::selection { background: #d9c7a3; }
+::selection { background: #f2b8a0; }
 input[type="number"]::-webkit-inner-spin-button { opacity: .4; }

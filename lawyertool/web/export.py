@@ -87,8 +87,10 @@ def rapport_docx(dossier: Dossier, anomalies: list[Anomalie], notes: dict[int, s
     return buf.getvalue()
 
 
-def lettre_docx(dossier: Dossier, anomalies: list[Anomalie], cabinet: str, signataire: str) -> bytes:
-    """Brouillon de lettre au bailleur, limité aux points non dus et non justifiés, non prescrits."""
+def lettre_docx(dossier: Dossier, anomalies: list[Anomalie], cabinet: str, signataire: str,
+                tranches: list[Anomalie] | tuple = ()) -> bytes:
+    """Brouillon de lettre au bailleur : points non dus et non justifiés non prescrits,
+    plus les points « à trancher » que l'avocat a retenus (``tranches``)."""
     doc = _base()
     dus = [a for a in anomalies if a.type == TypeAnomalie.NON_DU and not a.prescrit]
     justif = [a for a in anomalies if a.type == TypeAnomalie.NON_JUSTIFIE and not a.prescrit]
@@ -124,6 +126,13 @@ def lettre_docx(dossier: Dossier, anomalies: list[Anomalie], cabinet: str, signa
             doc.add_paragraph(
                 f"{a.poste or a.titre}{f' ({a.annee})' if a.annee else ''}"
                 f"{f' : {eur(a.montant)}' if a.montant else ''} — {a.titre.lower()}.", style="List Bullet")
+    if tranches:
+        n = 1 + bool(dus) + bool(justif)
+        doc.add_heading(f"{n}. Autres sommes contestées", level=2)
+        for a in tranches:
+            doc.add_paragraph(
+                f"{a.poste or a.titre}{f' ({a.annee})' if a.annee else ''}"
+                f"{f' : {eur(a.montant)}' if a.montant else ''} — {a.titre.lower()}. {a.fondement}", style="List Bullet")
     doc.add_paragraph(
         "Nous vous demandons en conséquence de procéder au remboursement des sommes indûment perçues"
         + (" et de nous communiquer les justificatifs sollicités" if justif else "")

@@ -1,27 +1,45 @@
-import { BookOpen, Check, ChevronDown, Download, ExternalLink, Eye, FileSignature, MessageSquare, Printer, RotateCcw, X } from "lucide-react";
+import { ChevronDown, Download, ExternalLink, Eye, FileSignature, MessageSquare, Printer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { api, DEMO, type Anomalie, type Decision, type DossierDetail, type Resultat, type TypeAnomalie } from "../api";
-import { Alerte, Bouton, Carte, cx, Pastille, Segment } from "../components/ui";
-import { eur, TYPES } from "../format";
-import { useLibelleCategorie } from "../session";
+import { Alerte, Bouton, COULEURS_TYPES, cx, Legende } from "../components/ui";
+import { eur, eurCourt, TYPES } from "../format";
 import type { Ouvrir } from "./Dossier";
 import { FenetreExport } from "../components/Demo";
 
-type FiltreType = "tous" | TypeAnomalie;
-type FiltreDecision = "toutes" | Decision;
+const FOND: Record<TypeAnomalie, string> = { non_du: "bg-du-fond", non_justifie: "bg-justif-fond", ambigu: "bg-ambigu-fond" };
+const ORDRE: TypeAnomalie[] = ["non_justifie", "non_du", "ambigu"];
+
+/** Contestée : ni écartée ni prescrite (sert aux graphiques et aux totaux de groupe). */
+const conteste = (a: Anomalie) => a.decision !== "ecartee" && !a.prescrit;
+/** Part dans la lettre : comme l'export Word (non dû et non justifié gardés, « à trancher » seulement si retenu). */
+const dansLettre = (a: Anomalie) => conteste(a) && (a.type !== "ambigu" || a.decision === "retenue");
+
+interface Groupe { cle: string; titre: string; type: TypeAnomalie; lignes: Anomalie[] }
+type Decider = (a: Anomalie, d: Decision, note?: string) => Promise<void>;
 
 export default function Analyse({ d, onResultat, ouvrir }: { d: DossierDetail; onResultat: (r: Resultat) => void; ouvrir: Ouvrir }) {
   const r = d.resultat!;
-  const [ft, setFt] = useState<FiltreType>("tous");
-  const [fd, setFd] = useState<FiltreDecision>("toutes");
   const locataire = d.donnees?.partie !== "bailleur";
+  const decider: Decider = async (a, decision, note = a.note) => onResultat(await api.decider(d.id, a.cle, decision, note));
 
-  const liste = useMemo(() => r.anomalies.filter((a) =>
-    (ft === "tous" || a.type === ft) && (fd === "toutes" || a.decision === fd)), [r, ft, fd]);
+  const groupes = useMemo(() => {
+    const m = new Map<string, Groupe>();
+    for (const a of r.anomalies) {
+      const cle = `${a.type}|${a.regle_id}|${a.titre}`;
+      if (!m.has(cle)) m.set(cle, { cle, titre: a.titre, type: a.type, lignes: [] });
+      m.get(cle)!.lignes.push(a);
+    }
+    const somme = (g: Groupe) => g.lignes.filter(conteste).reduce((s, a) => s + a.montant, 0);
+    return [...m.values()].sort((a, b) => ORDRE.indexOf(a.type) - ORDRE.indexOf(b.type) || somme(b) - somme(a));
+  }, [r]);
 
-  const decider = async (a: Anomalie, decision: Decision, note = a.note) => onResultat(await api.decider(d.id, a.cle, decision, note));
-  const total = r.anomalies.length;
+  const somme = (f: (a: Anomalie) => boolean) => r.anomalies.filter(f).reduce((s, a) => s + a.montant, 0);
+  const reclame = somme(dansLettre);
+  const ouverts = r.anomalies.filter((a) => a.type === "ambigu" && a.decision === "a_examiner" && !a.prescrit);
+  const aTrancher = ouverts.reduce((s, a) => s + a.montant, 0);
+  const prescrit = somme((a) => a.prescrit);
   const faits = r.compte.retenue + r.compte.ecartee;
+
   const base = `/api/dossiers/${d.id}/export`;
   const [exp, setExp] = useState<"" | "rapport" | "lettre" | "imprimer">("");
   const Lien = ({ href, cle, children }: { href: string; cle: "rapport" | "lettre" | "imprimer"; children: React.ReactNode }) =>
@@ -29,155 +47,209 @@ export default function Analyse({ d, onResultat, ouvrir }: { d: DossierDetail; o
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-encre-2">
-        <span>Immeuble en <b className="font-medium">{r.situation.propriete}</b></span>
-        <span className="text-ligne">|</span>
-        <span>{r.situation.perimetre}</span>
-        <span className="text-ligne">|</span>
-        <span>Bail <b className="font-medium">{r.situation.pinel}</b> la loi Pinel <span className="text-gris">({r.situation.pinel_origine})</span></span>
-      </div>
+      <p className="text-[13px] text-gris">
+        Immeuble en {r.situation.propriete} · {r.situation.perimetre} · bail {r.situation.pinel} la loi Pinel ({r.situation.pinel_origine})
+      </p>
       {r.situation.manquant.length > 0 && (
-        <Alerte ton="attention">À préciser dans l'onglet « Données lues » pour fiabiliser l'analyse : {r.situation.manquant.map((m) => m.replace(/ \(--\w+\)/, "")).join(" ; ")}.</Alerte>
+        <Alerte ton="info">À préciser dans « Données lues » pour fiabiliser l'analyse : {r.situation.manquant.map((m) => m.replace(/ \(--\w+\)/, "")).join(" ; ")}.</Alerte>
       )}
 
-      <div className="grid sm:grid-cols-3 gap-4">
-        {(Object.keys(TYPES) as TypeAnomalie[]).map((t) => (
-          <button key={t} onClick={() => setFt(ft === t ? "tous" : t)}
-            className={cx("text-left rounded-xl border bg-carte p-5 transition cursor-pointer relative overflow-hidden",
-              ft === t ? "border-encre/40 ring-1 ring-encre/20" : "border-ligne hover:border-gris/40")}>
-            <span className={cx("absolute inset-y-0 left-0 w-1", TYPES[t].barre)} />
-            <div className="text-xs text-gris">{TYPES[t].libelle} · {t === "non_du" && !locataire ? "risque de restitution" : TYPES[t].aide}</div>
-            <div className={cx("font-serif text-[30px] chiffres mt-1", TYPES[t].couleur)}>{eur(r.totaux[t])}</div>
-            <div className="text-xs text-gris mt-1">
-              {r.anomalies.filter((a) => a.type === t).length} point(s) · retenus {eur(r.totaux_retenus[t])}
-            </div>
-          </button>
-        ))}
-      </div>
+      <p className="text-[17px] leading-relaxed max-w-3xl">
+        {locataire ? "Vous pouvez réclamer " : "Risque de restitution au locataire : "}
+        <b className="text-du chiffres">{eur(reclame)}</b>{locataire ? " au bailleur." : "."}
+        {ouverts.length > 0 && <> {ouverts.length === 1 ? "Un point reste" : `${ouverts.length} points restent`} à trancher ({eur(aTrancher)}).</>}
+        {locataire && " Cochez ce qui part dans la lettre."}
+      </p>
 
-      <Carte className="px-5 py-4 flex flex-wrap items-center gap-5">
-        <div className="flex-1 min-w-60">
-          <div className="flex justify-between text-sm mb-1.5">
-            <span className="font-medium">Revue des points</span>
-            <span className="text-gris chiffres">{faits} / {total} traités</span>
-          </div>
-          <div className="h-2 rounded-full bg-ligne-2 overflow-hidden flex">
-            <div className="bg-ok h-full transition-all" style={{ width: `${(r.compte.retenue / total) * 100}%` }} />
-            <div className="bg-gris/40 h-full transition-all" style={{ width: `${(r.compte.ecartee / total) * 100}%` }} />
-          </div>
-          <div className="flex gap-4 text-xs text-gris mt-1.5">
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ok" />{r.compte.retenue} retenu(s)</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gris/40" />{r.compte.ecartee} écarté(s)</span>
-            <span>{r.compte.a_examiner} à examiner</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Lien href={`${base}/rapport.docx`} cle="rapport"><Bouton variante="secondaire" taille="sm"><Download className="size-3.5" /> Rapport Word</Bouton></Lien>
-          {locataire && <Lien href={`${base}/lettre.docx`} cle="lettre"><Bouton variante="secondaire" taille="sm"><FileSignature className="size-3.5" /> Lettre au bailleur</Bouton></Lien>}
-          <Lien href={`${base}/rapport.html`} cle="imprimer"><Bouton variante="secondaire" taille="sm"><Printer className="size-3.5" /> Imprimer</Bouton></Lien>
-        </div>
-      </Carte>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Segment taille="sm" valeur={ft} onChange={setFt} options={[{ v: "tous", l: `Tous (${total})` },
-          ...(Object.keys(TYPES) as TypeAnomalie[]).map((t) => ({ v: t, l: TYPES[t].libelle }))]} />
-        <Segment taille="sm" valeur={fd} onChange={setFd} options={[{ v: "toutes", l: "Toutes décisions" }, { v: "a_examiner", l: "À examiner" }, { v: "retenue", l: "Retenues" }, { v: "ecartee", l: "Écartées" }]} />
+      <div className="flex flex-wrap gap-5 items-start">
+        <ParMotif groupes={groupes} />
+        <ParAnnee d={d} />
       </div>
 
       {exp && (
         <FenetreExport titre={{ rapport: "Rapport Word", lettre: "Lettre au bailleur", imprimer: "Version imprimable" }[exp]} onFermer={() => setExp("")}>
           <p>Dans la version installée, ce bouton {exp === "imprimer" ? "ouvre le rapport prêt à imprimer ou à enregistrer en PDF" : "télécharge un fichier Word modifiable"}.</p>
           {exp === "lettre"
-            ? <p>La lettre reprend les charges non dues et non justifiées encore retenues ({eur(r.totaux.non_du)} non dus ici), avec leur fondement, la demande de remboursement et la demande de justificatifs (art. R. 145-36 C. com.).</p>
-            : <p>Le rapport reprend la situation du dossier, les trois totaux et chaque point non écarté, avec son fondement et vos notes.</p>}
-          <p className="text-gris text-xs">Les téléchargements ne sont pas possibles dans cette démo en ligne.</p>
+            ? <p>La lettre reprend les {eur(reclame)} cochés, avec leur fondement, la demande de remboursement et la demande de justificatifs (art. R. 145-36 C. com.).</p>
+            : <p>Le rapport reprend la situation du dossier, les totaux et chaque point non écarté, avec son fondement et vos notes.</p>}
+          <p className="text-gris text-[13px]">Les téléchargements ne sont pas possibles dans cette démo en ligne.</p>
         </FenetreExport>
       )}
 
-      <div className="space-y-3">
-        {liste.map((a) => <CarteAnomalie key={a.cle} a={a} decider={decider} ouvrir={ouvrir} />)}
-        {liste.length === 0 && <Carte className="p-10 text-center text-sm text-gris">Aucun point pour ce filtre.</Carte>}
+      <div className="space-y-4">
+        {groupes.map((g) => <BlocGroupe key={g.cle} g={g} decider={decider} ouvrir={ouvrir} />)}
+        {groupes.length === 0 && <div className="rounded-2xl bg-ok-fond p-10 text-center">Aucune anomalie : les charges facturées sont conformes au bail.</div>}
+      </div>
+
+      <div className="rounded-2xl bg-foret text-[#f3efe7] px-5 py-4 flex flex-wrap items-center gap-3">
+        <div className="mr-auto">
+          <div>{locataire ? "Total réclamé dans la lettre" : "Total contestable"} : <b className="text-lg chiffres">{eur(reclame)}</b></div>
+          <div className="text-[13px] text-[#f3efe7]/80">
+            {faits} point{faits > 1 ? "s" : ""} décidé{faits > 1 ? "s" : ""} sur {r.anomalies.length} · sommes prescrites : {prescrit ? eur(prescrit) : "aucune"}
+          </div>
+        </div>
+        <Lien href={`${base}/rapport.html`} cle="imprimer"><Bouton variante="fantome" taille="sm" className="!text-[#f3efe7] hover:!bg-foret-2"><Printer className="size-4" /> Imprimer</Bouton></Lien>
+        <Lien href={`${base}/rapport.docx`} cle="rapport"><Bouton variante="secondaire" taille="sm"><Download className="size-4" /> Rapport Word</Bouton></Lien>
+        {locataire && <Lien href={`${base}/lettre.docx`} cle="lettre"><Bouton taille="sm" className="!bg-or !text-foret hover:!bg-[#f6c9b6]"><FileSignature className="size-4" /> Lettre au bailleur</Bouton></Lien>}
       </div>
     </div>
   );
 }
 
-function CarteAnomalie({ a, decider, ouvrir }: { a: Anomalie; decider: (a: Anomalie, d: Decision, note?: string) => Promise<void>; ouvrir: Ouvrir }) {
+function ParMotif({ groupes }: { groupes: Groupe[] }) {
+  const parts = groupes.map((g) => ({ g, m: g.lignes.filter(conteste).reduce((s, a) => s + a.montant, 0) })).filter((x) => x.m > 0);
+  const t = parts.reduce((s, x) => s + x.m, 0);
+  return (
+    <section className="flex-[3_1_420px] min-w-0 rounded-2xl border border-ligne bg-carte p-5 space-y-4">
+      <h2 className="font-serif text-[19px] font-semibold">D'où vient l'argent</h2>
+      {t === 0 ? <p className="text-gris">Aucune somme contestée.</p> : (
+        <div role="img" aria-label={parts.map((x) => `${x.g.titre} : ${Math.round(x.m)} €`).join(", ")} className="flex gap-1">
+          {parts.map((x) => (
+            <div key={x.g.cle} className="min-w-0 flex flex-col gap-1.5" style={{ width: `${(x.m / t) * 100}%` }}>
+              <span className="h-[18px] rounded-[5px]" style={{ background: COULEURS_TYPES[x.g.type] }} />
+              {x.m / t >= 0.1 && <>
+                <span className="text-[13px] leading-[17px] text-encre-2 line-clamp-2">{x.g.titre}</span>
+                <span className="font-semibold chiffres text-sm">{eurCourt(x.m)}</span>
+              </>}
+            </div>
+          ))}
+        </div>
+      )}
+      <Legende />
+    </section>
+  );
+}
+
+function ParAnnee({ d }: { d: DossierDetail }) {
+  const r = d.resultat!;
+  const annees = useMemo(() => {
+    const fact = new Map<number, number>();
+    for (const dec of d.donnees?.decomptes ?? []) fact.set(dec.annee, dec.postes.reduce((s, p) => s + (p.quote_part || 0), 0));
+    const cont = new Map<number, Record<TypeAnomalie, number>>();
+    for (const a of r.anomalies) {
+      if (!a.annee || !conteste(a)) continue;
+      const c = cont.get(a.annee) ?? { non_du: 0, non_justifie: 0, ambigu: 0 };
+      c[a.type] += a.montant;
+      cont.set(a.annee, c);
+    }
+    return [...new Set([...fact.keys(), ...cont.keys()])].sort().map((an) => {
+      const c = cont.get(an) ?? { non_du: 0, non_justifie: 0, ambigu: 0 };
+      const contest = c.non_du + c.non_justifie + c.ambigu;
+      return { an, c, contest, total: Math.max(fact.get(an) ?? 0, contest) };
+    });
+  }, [d, r]);
+  if (annees.length === 0) return null;
+  const max = Math.max(1, ...annees.map((a) => a.total));
+  const H = 150;
+  return (
+    <section className="flex-[2_1_300px] min-w-0 rounded-2xl border border-ligne bg-carte p-5 space-y-3.5">
+      <h2 className="font-serif text-[19px] font-semibold">Année après année</h2>
+      <div role="img" className="flex items-end gap-2.5"
+        aria-label={annees.map((a) => `${a.an} : ${Math.round(a.contest)} € contestables sur ${Math.round(a.total)} € facturés`).join(". ")}>
+        {annees.map((a) => (
+          <div key={a.an} className="flex-1 min-w-0 flex flex-col items-center gap-1.5">
+            <span className="text-sm font-semibold chiffres whitespace-nowrap">{eurCourt(a.contest)}</span>
+            <div className="w-full max-w-12 flex flex-col justify-end" style={{ height: H }}>
+              <div className="rounded-t-[8px] rounded-b-[3px] overflow-hidden flex flex-col">
+                <div className="bg-[#e9e3d8]" style={{ height: ((a.total - a.contest) / max) * H }} />
+                {(["ambigu", "non_justifie", "non_du"] as const).map((k) => a.c[k] > 0 &&
+                  <div key={k} style={{ height: (a.c[k] / max) * H, background: COULEURS_TYPES[k] }} />)}
+              </div>
+            </div>
+            <span className="font-mono text-[13px] text-gris">{a.an}</span>
+          </div>
+        ))}
+      </div>
+      <p className="text-[13px] text-gris">En beige, la part des charges facturées qui n'est pas contestée.</p>
+    </section>
+  );
+}
+
+function BlocGroupe({ g, decider, ouvrir }: { g: Groupe; decider: Decider; ouvrir: Ouvrir }) {
+  const total = g.lignes.filter(conteste).reduce((s, a) => s + a.montant, 0);
+  return (
+    <section className="rounded-2xl border border-ligne bg-carte overflow-hidden">
+      <header className={cx("flex flex-wrap items-center justify-between gap-2 px-5 py-3.5", FOND[g.type])}>
+        <h3 className="font-serif text-[17px] font-semibold">{g.titre}</h3>
+        <span className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 text-sm"><span className="size-2.5 rounded-[3px]" style={{ background: COULEURS_TYPES[g.type] }} />{TYPES[g.type].libelle}</span>
+          <b className="chiffres">{eur(total)}</b>
+        </span>
+      </header>
+      <ul>{g.lignes.map((a) => <Ligne key={a.cle} a={a} decider={decider} ouvrir={ouvrir} />)}</ul>
+    </section>
+  );
+}
+
+const DECALAGE = "sm:ml-[104px]";
+
+function Ligne({ a, decider, ouvrir }: { a: Anomalie; decider: Decider; ouvrir: Ouvrir }) {
   const [ouvert, setOuvert] = useState(false);
   const [noteOuverte, setNoteOuverte] = useState(!!a.note);
   const [note, setNote] = useState(a.note);
   const [charge, setCharge] = useState(false);
-  const libelleCat = useLibelleCategorie();
-  const t = TYPES[a.type];
-  const act = async (dec: Decision) => { setCharge(true); try { await decider(a, a.decision === dec ? "a_examiner" : dec, note); } finally { setCharge(false); } };
+  const coche = dansLettre(a);
+  const basculer = async () => {
+    setCharge(true);
+    try { await decider(a, coche ? "ecartee" : "retenue", note); } finally { setCharge(false); }
+  };
+  const lien = a.liens[0];
+  const barre = a.prescrit || a.decision === "ecartee";
 
   return (
-    <Carte className={cx("relative overflow-hidden transition", a.decision === "ecartee" && "opacity-55", a.decision === "retenue" && "ring-1 ring-ok/40")}>
-      <span className={cx("absolute inset-y-0 left-0 w-1", t.barre)} />
-      <div className="pl-6 pr-5 py-4">
-        <div className="flex items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Pastille className={cx(t.fond, t.couleur)}>{t.libelle}</Pastille>
-              {a.annee && <span className="text-xs text-gris">Exercice {a.annee}</span>}
-              <span className="text-xs text-gris/70">règle {a.regle_id}</span>
-              {a.prescrit && <Pastille className="bg-ligne-2 text-gris">prescrit</Pastille>}
-              {a.decision === "retenue" && <Pastille className="bg-ok-fond text-ok"><Check className="size-3" />retenu</Pastille>}
-              {a.decision === "ecartee" && <Pastille className="bg-ligne-2 text-gris">écarté</Pastille>}
-            </div>
-            <h3 className="font-medium mt-1.5 leading-snug">
-              {a.titre}
-              {a.poste && <span className="text-encre-2 font-normal"> — {a.poste}</span>}
-            </h3>
-            {a.categorie && a.categorie !== "inconnue" && <div className="text-xs text-gris mt-0.5">{libelleCat(a.categorie)}</div>}
+    <li className={cx("border-t border-ligne px-5 py-3.5", a.decision === "ecartee" && "bg-papier")}>
+      <div className="grid grid-cols-[24px_48px_minmax(0,1fr)_auto] sm:grid-cols-[24px_56px_minmax(0,1fr)_auto_120px] gap-x-4 gap-y-1 items-center">
+        <input type="checkbox" checked={coche} disabled={charge || a.prescrit} onChange={basculer}
+          aria-label={`Réclamer : ${a.poste ?? a.titre}${a.annee ? `, ${a.annee}` : ""}`}
+          className="size-[18px] accent-marine cursor-pointer disabled:cursor-not-allowed" />
+        <span className="font-mono text-[13px] text-gris">{a.annee ?? "—"}</span>
+        <button onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert} className="text-left min-w-0 cursor-pointer group">
+          <span className={cx(barre && "text-gris line-through")}>{a.poste ?? a.titre}</span>
+          {a.prescrit && <span className="ml-2 text-[13px] text-gris">prescrit</span>}
+          {a.decision === "ecartee" && <span className="ml-2 text-[13px] text-gris">écarté</span>}
+          {a.type === "ambigu" && a.decision === "a_examiner" && <span className="ml-2 text-[13px] text-ambigu">à trancher</span>}
+          <ChevronDown className={cx("inline size-4 ml-1 text-gris transition group-hover:text-encre", ouvert && "rotate-180")} aria-hidden />
+        </button>
+        <span className="hidden sm:block font-mono text-[13px] whitespace-nowrap">
+          {lien ? <a href={lien.url} target="_blank" rel="noreferrer" className="text-marine hover:underline">{lien.libelle}</a> : <span className="text-gris">contrôle de cohérence</span>}
+        </span>
+        <span className={cx("text-right chiffres whitespace-nowrap", barre && "text-gris line-through")}>{a.montant > 0 ? eur(a.montant) : "—"}</span>
+      </div>
+
+      {ouvert && (
+        <div className={cx("mt-3 space-y-2.5", DECALAGE)}>
+          <p className="text-encre-2 leading-relaxed">{a.explication}</p>
+          <p className="text-[13px] text-gris leading-relaxed">{a.fondement}</p>
+          <div className="flex flex-wrap gap-2">
+            {a.liens.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-[8px] border border-ligne bg-carte px-2.5 py-1 text-[13px] text-encre-2 hover:border-marine hover:text-marine">
+                {l.libelle} <ExternalLink className="size-3" aria-hidden />
+              </a>
+            ))}
+            {a.source?.document && (
+              <button onClick={() => ouvrir(a.source!.document, a.source!.page)}
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-ligne bg-carte px-2.5 py-1 text-[13px] text-encre-2 hover:border-marine hover:text-marine cursor-pointer">
+                <Eye className="size-3.5" aria-hidden /> {a.source.document}{a.source.page ? `, p. ${a.source.page}` : ""}
+              </button>
+            )}
           </div>
-          {a.montant > 0 && <div className={cx("font-serif text-xl chiffres whitespace-nowrap", t.couleur, a.prescrit && "line-through opacity-60")}>{eur(a.montant)}</div>}
-        </div>
-
-        <p className="text-sm text-encre-2 mt-2.5 leading-relaxed">{a.explication}</p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button onClick={() => setOuvert(!ouvert)} className="inline-flex items-center gap-1.5 text-[13px] text-marine hover:underline cursor-pointer">
-            <BookOpen className="size-3.5" /> Fondement <ChevronDown className={cx("size-3.5 transition", ouvert && "rotate-180")} />
-          </button>
-          {a.source?.document && (
-            <button onClick={() => ouvrir(a.source!.document, a.source!.page)} className="inline-flex items-center gap-1.5 text-[13px] text-marine hover:underline cursor-pointer ml-3">
-              <Eye className="size-3.5" /> {a.source.document}{a.source.page ? `, p. ${a.source.page}` : ""}
-            </button>
+          {a.statut_regle !== "valide" && <p className="text-[13px] text-gris">Règle en cours de validation juridique.</p>}
+          {a.decision !== "a_examiner" && (
+            <button onClick={() => decider(a, "a_examiner", note)} className="text-[13px] text-encre-2 underline cursor-pointer">Remettre à examiner</button>
           )}
         </div>
-        {ouvert && (
-          <div className="mt-3 rounded-lg bg-papier border border-ligne-2 px-4 py-3">
-            <p className="text-[13px] text-encre-2 leading-relaxed">{a.fondement}</p>
-            {a.liens.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {a.liens.map((l) => (
-                  <a key={l.url} href={l.url} target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-ligne bg-carte px-2 py-1 text-xs text-encre-2 hover:border-marine hover:text-marine">
-                    {l.libelle} <ExternalLink className="size-3" />
-                  </a>
-                ))}
-              </div>
-            )}
-            {a.statut_regle !== "valide" && <p className="text-[11.5px] text-gris mt-2">Règle en cours de validation juridique.</p>}
-          </div>
-        )}
+      )}
 
-        {noteOuverte && (
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => note !== a.note && decider(a, a.decision, note)}
-            placeholder="Note interne (reprise dans le rapport Word)…" rows={2}
-            className="mt-3 w-full rounded-lg border border-ligne bg-carte px-3 py-2 text-sm focus:outline-none focus:border-marine focus:ring-3 focus:ring-marine/10" />
-        )}
-
-        <div className="mt-3.5 pt-3 border-t border-ligne-2 flex flex-wrap items-center gap-2">
-          <Bouton taille="sm" variante={a.decision === "retenue" ? "principal" : "secondaire"} disabled={charge} onClick={() => act("retenue")}
-            className={a.decision === "retenue" ? "!bg-ok hover:!bg-ok/90" : ""}><Check className="size-3.5" /> Retenir</Bouton>
-          <Bouton taille="sm" variante="secondaire" disabled={charge} onClick={() => act("ecartee")}
-            className={a.decision === "ecartee" ? "!bg-ligne-2" : ""}><X className="size-3.5" /> Écarter</Bouton>
-          {a.decision !== "a_examiner" && <Bouton taille="sm" variante="fantome" disabled={charge} onClick={() => decider(a, "a_examiner", note)}><RotateCcw className="size-3.5" /> Annuler</Bouton>}
-          {!noteOuverte && <Bouton taille="sm" variante="fantome" onClick={() => setNoteOuverte(true)} className="ml-auto"><MessageSquare className="size-3.5" /> Ajouter une note</Bouton>}
-        </div>
-      </div>
-    </Carte>
+      {noteOuverte ? (
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => note !== a.note && decider(a, a.decision, note)}
+          aria-label="Note interne" placeholder="Note interne, reprise dans le rapport Word" rows={2}
+          className={cx("mt-2.5 w-full sm:w-[calc(100%-104px)] rounded-[10px] bg-du-fond px-3 py-2 text-sm focus:outline-2 focus:outline-marine", DECALAGE)} />
+      ) : (
+        <button onClick={() => setNoteOuverte(true)} className={cx("mt-1 inline-flex items-center gap-1.5 text-[13px] text-gris hover:text-encre cursor-pointer", DECALAGE)}>
+          <MessageSquare className="size-3.5" aria-hidden /> Ajouter une note
+        </button>
+      )}
+    </li>
   );
 }

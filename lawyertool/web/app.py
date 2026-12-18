@@ -269,7 +269,7 @@ def export_rapport(did: str, u: Utilisateur):
 @app.get("/api/dossiers/{did}/export/lettre.docx")
 def export_lettre(did: str, u: Utilisateur):
     r, dossier, gardees, _ = _export(did, u)
-    return Response(lettre_docx(dossier, gardees, u["cabinet"], u["nom"]),
+    return Response(lettre_docx(dossier, gardees, u["cabinet"], u["nom"], services.ambigus_retenus(r)),
                     media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     headers={"Content-Disposition": f'attachment; filename="lettre-{did[:8]}.docx"'})
 

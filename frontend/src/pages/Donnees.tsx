@@ -108,7 +108,7 @@ export default function Donnees({ d, onMaj, ouvrir }: { d: DossierDetail; onMaj:
 
       <div className="flex items-end gap-3">
         <div>
-          <h2 className="font-serif text-2xl">Décomptes de charges</h2>
+          <h2 className="font-serif text-2xl font-semibold">Décomptes de charges</h2>
           <p className="text-sm text-gris">{v.decomptes.length} exercice{v.decomptes.length > 1 ? "s" : ""}</p>
         </div>
         <Bouton variante="secondaire" taille="sm" className="ml-auto" onClick={() => maj((x) => {
@@ -123,9 +123,9 @@ export default function Donnees({ d, onMaj, ouvrir }: { d: DossierDetail; onMaj:
       ))}
       {v.decomptes.length === 0 && <Carte className="p-8 text-center text-sm text-gris">Aucun décompte lu. Ajoutez un exercice pour saisir les postes.</Carte>}
 
-      <div className="fixed bottom-0 inset-x-0 z-10 border-t border-ligne bg-carte/95 backdrop-blur">
-        <div className="mx-auto max-w-[1200px] px-6 h-16 flex items-center gap-3">
-          {erreur ? <span className="text-sm text-du">{erreur}</span>
+      <div className="fixed bottom-0 inset-x-0 md:left-16 z-10 border-t border-ligne bg-carte/95 backdrop-blur">
+        <div className="max-w-[1200px] px-6 md:px-12 h-16 flex items-center gap-3">
+          {erreur ? <span className="text-sm text-erreur">{erreur}</span>
             : sale ? <span className="text-sm text-justif">Modifications non enregistrées</span>
             : <span className="text-sm text-gris">Données enregistrées</span>}
           <div className="ml-auto flex gap-2">
@@ -152,10 +152,10 @@ function CarteDecompte({ dec, onChange, onSuppr, ouvrir }: { dec: Decompte; onCh
       <div className="flex flex-wrap items-center gap-4 px-6 py-4 border-b border-ligne bg-papier/50">
         <div className="flex items-center gap-2">
           <span className="text-sm text-gris">Exercice</span>
-          <Saisie type="number" className="w-24 h-9 font-serif text-lg" value={dec.annee} onChange={(e) => onChange((d) => { d.annee = Number(e.target.value); })} />
+          <Saisie type="number" className="w-24 h-9 font-mono text-[15px]" value={dec.annee} onChange={(e) => onChange((d) => { d.annee = Number(e.target.value); })} />
         </div>
         {doc && <VoirPiece onClick={() => ouvrir(doc, dec.sources[0]?.page)} libelle={doc} />}
-        <button onClick={() => { if (demander(`Retirer l'exercice ${dec.annee} ?`)) onSuppr(); }} className="ml-auto p-2 rounded-md text-gris hover:text-du hover:bg-du-fond cursor-pointer" title="Retirer l'exercice"><Trash2 className="size-4" /></button>
+        <button onClick={() => { if (demander(`Retirer l'exercice ${dec.annee} ?`)) onSuppr(); }} className="ml-auto p-2 rounded-md text-gris hover:text-erreur hover:bg-erreur-fond cursor-pointer" title="Retirer l'exercice"><Trash2 className="size-4" /></button>
       </div>
       <div className="p-6 grid sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <Champ label="Date d'envoi"><Saisie type="date" value={dec.date_envoi ?? ""} onChange={(e) => onChange((d) => { d.date_envoi = e.target.value || null; })} /></Champ>
@@ -199,7 +199,7 @@ function CarteDecompte({ dec, onChange, onSuppr, ouvrir }: { dec: Decompte; onCh
                 <td className="px-2 py-1.5"><Cellule value={p.justificatif ?? ""} placeholder="aucun" onChange={(s) => majPoste(i, (x) => { x.justificatif = s || null; })} className="w-28" /></td>
                 <td className="pr-4 text-right whitespace-nowrap">
                   {p.source?.document && <button onClick={() => ouvrir(p.source!.document, p.source!.page)} className="p-1.5 rounded text-gris hover:text-marine cursor-pointer" title="Voir dans la pièce"><Eye className="size-3.5" /></button>}
-                  <button onClick={() => onChange((d) => { d.postes.splice(i, 1); })} className="p-1.5 rounded text-gris opacity-0 group-hover:opacity-100 hover:text-du cursor-pointer" title="Retirer"><Trash2 className="size-3.5" /></button>
+                  <button onClick={() => onChange((d) => { d.postes.splice(i, 1); })} className="p-1.5 rounded text-gris opacity-0 group-hover:opacity-100 hover:text-erreur cursor-pointer" title="Retirer"><Trash2 className="size-3.5" /></button>
                 </td>
               </tr>
             ))}
@@ -211,7 +211,7 @@ function CarteDecompte({ dec, onChange, onSuppr, ouvrir }: { dec: Decompte; onCh
               </td>
               <td className="px-2 py-2 text-right chiffres font-semibold pr-3">{eur(total)}</td>
               <td colSpan={3} className="px-2 text-xs">
-                {calc != null && <span className={ecart ? "text-du font-medium" : "text-gris"}>Solde calculé {eur(calc)}{ecart && " ≠ annoncé"}</span>}
+                {calc != null && <span className={ecart ? "text-erreur font-medium" : "text-gris"}>Solde calculé {eur(calc)}{ecart && " ≠ annoncé"}</span>}
               </td>
             </tr>
           </tfoot>
@@ -240,7 +240,7 @@ function Inventaire({ valeur, onChange }: { valeur: string[]; onChange: (l: stri
             <button key={c.code} disabled={!tout} onClick={() => onChange(on ? valeur.filter((x) => x !== c.code) : [...valeur, c.code])}
               className={cx("rounded-full px-3 py-1 text-[12.5px] border transition", tout && "cursor-pointer",
                 on ? "bg-marine text-white border-marine" : "bg-carte text-encre-2 border-ligne hover:border-gris/50",
-                c.interdit && on && "bg-du border-du")}
+                c.interdit && on && "bg-erreur border-erreur")}
               title={c.interdit ? "Catégorie interdite par l'art. R145-35 C. com." : undefined}>
               {c.libelle}
             </button>
@@ -263,7 +263,7 @@ function Nombre({ label, aide, valeur, onChange }: { label: string; aide?: strin
 
 function Cellule({ value, onChange, className, placeholder }: { value: string; onChange: (s: string) => void; className?: string; placeholder?: string }) {
   return <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)}
-    className={cx("h-8 w-full rounded-md border border-transparent bg-transparent px-1.5 text-[13px] hover:border-ligne focus:border-marine focus:bg-carte focus:outline-none placeholder:text-du/60", className)} />;
+    className={cx("h-8 w-full rounded-md border border-transparent bg-transparent px-1.5 text-[13px] hover:border-ligne focus:border-marine focus:bg-carte focus:outline-none placeholder:text-erreur/60", className)} />;
 }
 
 function CelluleNombre({ value, onChange, fort }: { value: number | null; onChange: (n: number | null) => void; fort?: boolean }) {
@@ -274,7 +274,7 @@ function CelluleNombre({ value, onChange, fort }: { value: number | null; onChan
 function Entete({ titre, sous, action }: { titre: string; sous?: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3 mb-5">
-      <div><h2 className="font-serif text-xl">{titre}</h2>{sous && <p className="text-sm text-gris mt-0.5">{sous}</p>}</div>
+      <div><h2 className="font-serif text-[19px] font-semibold">{titre}</h2>{sous && <p className="text-sm text-gris mt-0.5">{sous}</p>}</div>
       <div className="ml-auto">{action}</div>
     </div>
   );

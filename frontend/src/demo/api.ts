@@ -50,7 +50,7 @@ const trouver = (id: string) => {
 const copie = (d: Fixture): DossierDetail => structuredClone(d);
 
 export const api = {
-  moi: async (): Promise<Moi> => ({ email: "demo@lawyertool.fr", nom: "Compte démo", cabinet: "Cabinet de démonstration", ia_disponible: false, version: "0.1.0 · démo" }),
+  moi: async (): Promise<Moi> => ({ email: "demo@lawyertool.fr", nom: "Maître Démo", cabinet: "Cabinet de démonstration", ia_disponible: false, version: "0.1.0 · démo" }),
   connexion: async (_e: string, _m: string) => ({ ok: true }),
   deconnexion: async () => ({ ok: true }),
   reference: async () => F.reference,

@@ -22,8 +22,8 @@ export const depuis = (s: string) => {
 
 export const TYPES = {
   non_du: { libelle: "Non dû", long: "Charges non dues", aide: "récupérable", couleur: "text-du", fond: "bg-du-fond", barre: "bg-du" },
-  non_justifie: { libelle: "Non justifié", long: "Charges non justifiées", aide: "à contester", couleur: "text-justif", fond: "bg-justif-fond", barre: "bg-justif" },
-  ambigu: { libelle: "À examiner", long: "Points ambigus", aide: "à apprécier", couleur: "text-ambigu", fond: "bg-ambigu-fond", barre: "bg-ambigu" },
+  non_justifie: { libelle: "Non justifié", long: "Charges non justifiées", aide: "à contester", couleur: "text-justif", fond: "bg-justif-fond", barre: "bg-justif-vif" },
+  ambigu: { libelle: "À trancher", long: "Points à trancher", aide: "à apprécier", couleur: "text-ambigu", fond: "bg-ambigu-fond", barre: "bg-ambigu-vif" },
 } as const;
 
 export const CLES: Record<string, string> = {
@@ -32,8 +32,8 @@ export const CLES: Record<string, string> = {
 };
 
 export const STATUTS = {
-  extraction: { libelle: "Lecture en cours", classe: "bg-ambigu-fond text-ambigu" },
-  a_verifier: { libelle: "À vérifier", classe: "bg-justif-fond text-justif" },
-  analyse: { libelle: "Analysé", classe: "bg-ok-fond text-ok" },
-  erreur: { libelle: "Erreur", classe: "bg-du-fond text-du" },
+  extraction: { libelle: "Lecture en cours", classe: "bg-ambigu-fond text-ambigu", etat: "attente" },
+  a_verifier: { libelle: "Données à relire", classe: "bg-ambigu-fond text-ambigu", etat: "partiel" },
+  analyse: { libelle: "Analysé", classe: "bg-ok-fond text-ok", etat: "ok" },
+  erreur: { libelle: "Erreur de lecture", classe: "bg-erreur-fond text-erreur", etat: "manquant" },
 } as const;

@@ -118,6 +118,7 @@ def liste(u: Utilisateur):
             "totaux": res["totaux"] if res else None,
             "nb_anomalies": len(res["anomalies"]) if res else None,
             "a_examiner": res["compte"]["a_examiner"] if res else None,
+            **services.avancement(res),
         })
     return out
 

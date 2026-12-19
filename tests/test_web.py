@@ -57,6 +57,10 @@ def test_parcours(client):
     assert len(res["anomalies"]) >= len(attendu["attendu"])
     assert res["totaux"]["non_du"] > 0
 
+    # La liste indique où en est le parcours
+    l = client.get("/api/dossiers").json()[0]
+    assert l["a_valider"] > 0 and l["reclame"] > 0 and l["a_trancher"] is not None
+
     # Écarter un point fait baisser le total
     a = next(x for x in res["anomalies"] if x["type"] == "non_du" and x["montant"] > 0 and not x["prescrit"])
     r2 = client.put(f"/api/dossiers/{did}/decisions/{a['cle']}", json={"decision": "ecartee", "note": "vu"}).json()

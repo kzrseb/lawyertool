@@ -178,6 +178,21 @@ def resultat(row) -> dict | None:
     }
 
 
+def avancement(res: dict | None) -> dict:
+    """Où en est le parcours : points à valider, points à trancher, montant de la lettre."""
+    if not res:
+        return {"a_valider": None, "a_trancher": None, "reclame": None}
+    l = res["anomalies"]
+    actifs = [a for a in l if not a["prescrit"] and a["montant"] > 0]
+    lettre = [Anomalie.model_validate({k: v for k, v in a.items() if k not in ("cle", "decision", "note", "liens")})
+              for a in l if a["decision"] != "ecartee" and (a["type"] != "ambigu" or a["decision"] == "retenue")]
+    return {
+        "a_valider": sum(a["type"] != "ambigu" and a["decision"] == "a_examiner" for a in actifs),
+        "a_trancher": sum(a["type"] == "ambigu" and a["decision"] == "a_examiner" for a in actifs),
+        "reclame": round(sum(totaux(lettre).values()), 2),
+    }
+
+
 def anomalies_gardees(row) -> tuple[Dossier, list[Anomalie], dict]:
     r = resultat(row) or {"anomalies": []}
     dossier = Dossier.model_validate_json(row["donnees"])

@@ -45,6 +45,7 @@ export type Statut = "extraction" | "a_verifier" | "analyse" | "erreur";
 export interface DossierResume {
   id: string; reference: string; client: string; statut: Statut; modifie_le: string; cree_le: string;
   auteur: string | null; nb_docs: number; totaux: Totaux | null; nb_anomalies: number | null; a_examiner: number | null;
+  a_valider: number | null; a_trancher: number | null; reclame: number | null;
 }
 export interface Reference {
   categories: { code: string; libelle: string; interdit: boolean; a_verifier: boolean }[];

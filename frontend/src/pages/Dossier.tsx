@@ -1,14 +1,17 @@
-import { ArrowLeft, FileText, Loader2, PanelRightClose, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from "react-router-dom";
-import { api, DEMO, demander, type DossierDetail } from "../api";
+import { FileText, Loader2, PanelRightClose } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { api, DEMO, demander, ErreurApi, type DossierDetail } from "../api";
 import { TexteDocument } from "../components/Demo";
-import { Bouton, Chargement, cx, Etat, Pastille } from "../components/ui";
-import { depuis, STATUTS } from "../format";
-import Analyse from "./Analyse";
+import { EnteteEtape } from "../components/Etape";
+import { Alerte, Bouton, Chargement, Champ, cx, Saisie } from "../components/ui";
+import { avancement, etapeDossier } from "../parcours";
 import Donnees from "./Donnees";
+import { Decider, Lettre, Verifier } from "./Etapes";
 
 export interface Ouvrir { (nom: string, page?: number | null): void }
+
+const DATE_VIDE = "1900-01-01";
 
 export default function DossierPage() {
   const { id } = useParams<{ id: string }>();
@@ -30,96 +33,102 @@ export default function DossierPage() {
 
   const ouvrir: Ouvrir = (nom, page) => setPiece({ nom, page });
   const supprimer = async () => {
-    if (!demander(`Supprimer définitivement le dossier « ${d.reference} » et ses pièces ?`)) return;
+    if (!demander(`Supprimer le dossier « ${d.reference} » et ses pièces ?`)) return;
     await api.supprimer(d.id);
     nav("/");
   };
+  const props = { d, ouvrir, onResultat: (r: NonNullable<DossierDetail["resultat"]>) => setD({ ...d, resultat: r }) };
+
+  let contenu: React.ReactNode;
+  if (d.statut === "extraction") contenu = <Lecture />;
+  else if (!d.resultat) contenu = <Preparer d={d} onPret={setD} />;
+  else {
+    const e = etapeDossier({ id: d.id, statut: d.statut, ...avancement(d.resultat) });
+    contenu = (
+      <Routes>
+        <Route path="verifier" element={<Verifier {...props} />} />
+        <Route path="decider" element={<Decider {...props} />} />
+        <Route path="lettre" element={<Lettre {...props} />} />
+        <Route path="donnees" element={<>
+          <EnteteEtape num={2} nom={d.reference} titre="Corriger les informations lues"
+            sous="Modifiez ce qui a été mal lu, puis relancez l'analyse."
+            retour={{ onClick: () => nav(`/dossiers/${d.id}/verifier`) }} />
+          <Donnees d={d} onMaj={setD} ouvrir={ouvrir} />
+        </>} />
+        <Route path="*" element={<Navigate to={e.chemin} replace />} />
+      </Routes>
+    );
+  }
 
   return (
-    <div className={cx("px-6 md:px-12 py-9", piece ? "max-w-[1600px]" : "max-w-[1200px]")}>
-      <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] text-encre-2 hover:text-encre"><ArrowLeft className="size-4" /> Dossiers</Link>
-      <div className="flex flex-wrap items-end gap-4 mt-2 mb-6">
-        <div className="min-w-0">
-          <h1 className="font-serif text-[30px] leading-9 font-bold tracking-tight">{d.reference}</h1>
-          <p className="text-[13px] text-gris mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Etat genre={STATUTS[d.statut].etat}><span className="text-encre-2">{STATUTS[d.statut].libelle}</span></Etat>
-            <span>·</span><span>{d.client || "Client non renseigné"}</span>
-            <span>·</span><span>{d.donnees?.partie === "bailleur" ? "pour le bailleur" : "pour le locataire"}</span>
-            <span>·</span><span>modifié {depuis(d.modifie_le)}</span>
-          </p>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <Bouton variante="danger" taille="sm" onClick={supprimer}><Trash2 className="size-4" /> Supprimer</Bouton>
-        </div>
+    <div className="pb-10">
+      <div className={cx("grid gap-6 items-start", piece && "xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]")}>
+        <div className="min-w-0">{contenu}</div>
+        {piece && (
+          <aside className="xl:sticky xl:top-20 mt-8 h-[calc(100vh-7rem)] flex flex-col rounded-2xl border border-ligne bg-carte overflow-hidden">
+            <div className="flex items-center gap-2 px-3 h-11 border-b border-ligne text-sm">
+              <FileText className="size-4 text-gris" />
+              <span className="font-medium truncate">{piece.nom}</span>
+              {piece.page && <span className="text-gris text-xs">page {piece.page}</span>}
+              <button onClick={() => setPiece(null)} className="ml-auto p-1.5 rounded-md text-gris hover:bg-ligne-2 cursor-pointer" title="Fermer"><PanelRightClose className="size-4" /></button>
+            </div>
+            {DEMO ? <TexteDocument dossier={d.id} nom={piece.nom} page={piece.page} /> : <iframe key={piece.nom + piece.page} title={piece.nom} src={api.urlDocument(d.id, piece.nom, piece.page)} className="flex-1 w-full bg-ligne-2" />}
+          </aside>
+        )}
       </div>
+      <button onClick={supprimer} className="mt-10 text-[13px] text-gris hover:text-erreur underline underline-offset-4 cursor-pointer">Supprimer ce dossier</button>
+    </div>
+  );
+}
 
-      {d.statut === "extraction" ? <Lecture d={d} /> : (
-        <>
-          <nav className="flex flex-wrap items-center gap-x-7 border-b border-ligne mb-7">
-            <Onglet to={`/dossiers/${d.id}/analyse`} libelle="Trop-perçus" desactive={!d.resultat} />
-            <Onglet to={`/dossiers/${d.id}/donnees`} libelle="Données lues" />
-            <div className="ml-auto flex gap-1.5 pb-2 overflow-x-auto">
-              {d.documents.map((doc) => (
-                <button key={doc.nom} onClick={() => ouvrir(doc.nom)}
-                  className={cx("inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] text-[13px] border whitespace-nowrap cursor-pointer transition",
-                    piece?.nom === doc.nom ? "border-marine text-marine bg-du-fond" : "border-ligne text-encre-2 hover:border-encre-2 bg-carte")}>
-                  <FileText className="size-3.5" /> {doc.nom}
-                </button>
-              ))}
-            </div>
-          </nav>
-          <div className={cx("grid gap-6 items-start", piece && "xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]")}>
-            <div className="min-w-0">
-              <Routes>
-                <Route path="donnees" element={<Donnees d={d} onMaj={setD} ouvrir={ouvrir} />} />
-                <Route path="analyse" element={d.resultat ? <Analyse d={d} onResultat={(r) => setD({ ...d, resultat: r })} ouvrir={ouvrir} /> : <Navigate to={`/dossiers/${d.id}/donnees`} replace />} />
-                <Route path="*" element={<Navigate to={`/dossiers/${d.id}/${d.resultat ? "analyse" : "donnees"}`} replace />} />
-              </Routes>
-            </div>
-            {piece && (
-              <aside className="xl:sticky xl:top-4 h-[calc(100vh-2rem)] flex flex-col rounded-2xl border border-ligne bg-carte overflow-hidden">
-                <div className="flex items-center gap-2 px-3 h-11 border-b border-ligne text-sm">
-                  <FileText className="size-4 text-gris" />
-                  <span className="font-medium truncate">{piece.nom}</span>
-                  {piece.page && <span className="text-gris text-xs">page {piece.page}</span>}
-                  <button onClick={() => setPiece(null)} className="ml-auto p-1.5 rounded-md text-gris hover:bg-ligne-2 cursor-pointer" title="Fermer"><PanelRightClose className="size-4" /></button>
-                </div>
-                {DEMO ? <TexteDocument dossier={d.id} nom={piece.nom} page={piece.page} /> : <iframe key={piece.nom + piece.page} title={piece.nom} src={api.urlDocument(d.id, piece.nom, piece.page)} className="flex-1 w-full bg-ligne-2" />}
-              </aside>
-            )}
-          </div>
-        </>
+function Lecture() {
+  return (
+    <div className="py-24 text-center">
+      <Loader2 className="size-10 animate-spin text-marine mx-auto" />
+      <h1 className="font-serif text-[28px] font-bold mt-6">On lit vos documents</h1>
+      <p className="text-encre-2 text-[17px] mt-2">Ça prend en général moins d'une minute. Vous pouvez rester sur cette page.</p>
+    </div>
+  );
+}
+
+/** Après la lecture : demande la seule info indispensable si elle manque, puis lance l'analyse tout seul. */
+function Preparer({ d, onPret }: { d: DossierDetail; onPret: (d: DossierDetail) => void }) {
+  const manque = !d.donnees || !d.donnees.bail.date_signature || d.donnees.bail.date_signature === DATE_VIDE;
+  const [date, setDate] = useState("");
+  const [erreur, setErreur] = useState(d.statut === "erreur" ? (d.erreur || "Les documents n'ont pas pu être lus.") : "");
+  const [charge, setCharge] = useState(false);
+  const lance = useRef(false);
+
+  const analyser = useCallback(async (dateSignature?: string) => {
+    setCharge(true); setErreur("");
+    try {
+      if (dateSignature && d.donnees) {
+        const donnees = structuredClone(d.donnees);
+        donnees.bail.date_signature = dateSignature;
+        await api.maj(d.id, { donnees });
+      }
+      onPret(await api.analyser(d.id));
+    } catch (x) {
+      setErreur(x instanceof ErreurApi ? x.message : "L'analyse a échoué.");
+      setCharge(false);
+    }
+  }, [d, onPret]);
+
+  useEffect(() => {
+    if (!manque && d.statut !== "erreur" && !lance.current) { lance.current = true; analyser(); }
+  }, [manque, d.statut, analyser]);
+
+  if (!manque && !erreur) return <Lecture />;
+  return (
+    <>
+      <EnteteEtape num={1} nom={d.reference} titre={manque && d.donnees ? "Une information manque" : "Un problème est survenu"}
+        sous={manque && d.donnees ? "On n'a pas trouvé la date de signature dans le bail." : undefined}
+        suite={manque && d.donnees ? { libelle: "Continuer", onClick: () => analyser(date), charge, desactive: !date } : undefined} />
+      {manque && d.donnees && (
+        <div className="max-w-sm"><Champ label="Date de signature du bail"><Saisie type="date" value={date} onChange={(e) => setDate(e.target.value)} autoFocus /></Champ></div>
       )}
-    </div>
-  );
-}
-
-function Onglet({ to, libelle, desactive }: { to: string; libelle: string; desactive?: boolean }) {
-  if (desactive) return <span className="h-11 flex items-center text-gris/70 cursor-not-allowed" title="Relisez les données puis lancez l'analyse">{libelle}</span>;
-  return (
-    <NavLink to={to} className={({ isActive }) => cx("h-11 flex items-center -mb-px border-b-[3px] transition",
-      isActive ? "border-marine text-encre font-semibold" : "border-transparent text-encre-2 hover:text-encre")}>
-      {libelle}
-    </NavLink>
-  );
-}
-
-function Lecture({ d }: { d: DossierDetail }) {
-  return (
-    <div className="rounded-2xl bg-du-fond py-16 px-6 text-center">
-      <Loader2 className="size-8 animate-spin text-marine mx-auto" />
-      <h2 className="font-serif text-2xl font-semibold mt-5">Lecture des pièces en cours</h2>
-      <p className="text-encre-2 mt-1.5">
-        {d.extracteur === "ia" ? "La lecture intelligente prend environ 20 à 60 secondes par pièce." : "Quelques secondes."}
-      </p>
-      <ul className="inline-flex flex-col gap-2 mt-6 text-left">
-        {d.documents.map((doc) => (
-          <li key={doc.nom} className="flex items-center gap-2.5 text-encre-2">
-            <FileText className="size-4 text-gris" /> {doc.nom}
-            <Pastille className="bg-carte text-encre-2">{doc.genre === "bail" ? "bail" : doc.genre === "decompte" ? "décompte" : "autre"}</Pastille>
-          </li>
-        ))}
-      </ul>
-    </div>
+      {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
+      {(!d.donnees) && <Bouton className="mt-5" variante="secondaire" onClick={() => history.back()}>Retour</Bouton>}
+    </>
   );
 }

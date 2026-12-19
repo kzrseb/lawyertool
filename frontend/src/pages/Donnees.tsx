@@ -34,7 +34,7 @@ export default function Donnees({ d, onMaj, ouvrir }: { d: DossierDetail; onMaj:
     try {
       let r = await api.maj(d.id, { donnees });
       setSale(false);
-      if (analyser) { r = await api.analyser(d.id); onMaj(r); nav(`/dossiers/${d.id}/analyse`); }
+      if (analyser) { r = await api.analyser(d.id); onMaj(r); nav(`/dossiers/${d.id}/verifier`); }
       else onMaj(r);
     } catch (x) {
       setErreur(x instanceof ErreurApi ? x.message : "Enregistrement impossible.");

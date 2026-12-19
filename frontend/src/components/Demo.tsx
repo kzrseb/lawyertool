@@ -26,9 +26,9 @@ export function TexteDocument({ dossier, nom, page }: { dossier: string; nom: st
 export function BandeauDemo() {
   return (
     <div className="bg-justif-fond border-b border-ligne text-[13px] text-encre-2">
-      <div className="px-6 md:px-12 py-2 flex items-center gap-2">
+      <div className="max-w-[1100px] mx-auto px-5 md:px-8 py-2 flex items-center gap-2">
         <FileText className="size-3.5 text-justif" />
-        <span><b className="font-medium">Démo</b> · dossiers et pièces fictifs, analyses calculées par le vrai moteur de règles. Vos actions ne sont pas enregistrées.</span>
+        <span><b className="font-medium">Démo</b> · dossiers et pièces fictifs, rien n'est enregistré.</span>
       </div>
     </div>
   );

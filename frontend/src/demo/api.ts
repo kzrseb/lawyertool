@@ -1,6 +1,8 @@
 // API simulée pour la démo en ligne : mêmes signatures que l'API réelle, données en mémoire.
-import type { Anomalie, Decision, Donnees, DossierDetail, DossierResume, Moi, Reference, Resultat, Totaux, TypeAnomalie } from "../api";
+import type { Decision, Donnees, DossierDetail, DossierResume, Moi, Reference, Resultat } from "../api";
 import fixtures from "./fixtures.json";
+import { totaux } from "../totaux";
+import { avancement } from "../parcours";
 
 type Fixture = DossierDetail & { _resultat?: Resultat };
 const F = fixtures as unknown as { dossiers: Fixture[]; depot: Fixture; textes: Record<string, Record<string, string[]>>; reference: Reference };
@@ -10,23 +12,7 @@ const maintenant = () => new Date().toISOString();
 
 export const textes = F.textes;
 
-/** Même calcul que lawyertool.regles.totaux : pas de double comptage d'un poste. */
-export function totaux(liste: Anomalie[]): Totaux {
-  const res = {} as Totaux;
-  const deja = new Set<string>();
-  for (const t of ["non_du", "non_justifie", "ambigu"] as TypeAnomalie[]) {
-    const parCle = new Map<string, number>();
-    liste.forEach((a, i) => {
-      if (a.type !== t || a.prescrit || a.montant <= 0) return;
-      const cle = a.poste ? `${a.annee}|${a.poste}` : `${a.annee}|${a.regle_id}|${i}`;
-      if (deja.has(cle)) return;
-      parCle.set(cle, Math.max(parCle.get(cle) ?? 0, a.montant));
-    });
-    res[t] = Math.round([...parCle.values()].reduce((s, x) => s + x, 0) * 100) / 100;
-    parCle.forEach((_, k) => deja.add(k));
-  }
-  return res;
-}
+export { totaux };
 
 function recalculer(r: Resultat): Resultat {
   const l = r.anomalies;
@@ -58,6 +44,7 @@ export const api = {
     id: d.id, reference: d.reference, client: d.client, statut: d.statut, modifie_le: d.modifie_le, cree_le: d.modifie_le,
     auteur: "Compte démo", nb_docs: d.documents.length, totaux: d.resultat?.totaux ?? null,
     nb_anomalies: d.resultat?.anomalies.length ?? null, a_examiner: d.resultat?.compte.a_examiner ?? null,
+    ...avancement(d.resultat),
   })).sort((a, b) => b.modifie_le.localeCompare(a.modifie_le)),
   dossier: async (id: string) => copie(trouver(id)),
   creer: async (f: FormData) => {

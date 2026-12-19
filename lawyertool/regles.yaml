@@ -15,10 +15,13 @@
 # Le statut reste "a_valider" : l'avocat valide l'interprétation.
 
 parametres:
-  # Baux conclus ou renouvelés à partir de cette date : R145-35 à R145-37 (décret 2014-1317, art. 8).
-  # Vérifié sur Légifrance : L145-40-2 s'applique dès le 1er septembre 2014 (loi 2014-626, art. 21 II).
-  # Entre ces deux dates, l'inventaire et la clé surface sont exigés mais pas les interdictions de R145-35
-  # (non géré par l'outil : voir docs/NOTE_JM.md).
+  # Deux dates Pinel (vérifiées sur Légifrance) :
+  # - L145-40-2 (inventaire, clé surface) : baux conclus ou renouvelés à compter du 1er septembre 2014
+  #   (loi 2014-626, art. 21 II) ;
+  # - R145-35 à R145-37 (interdictions, délai du 30 septembre, justificatifs) : à compter du
+  #   5 novembre 2014 (décret 2014-1317, art. 8 ; Cass. 3e civ., 17 juin 2021, n° 20-12.844).
+  # Entre les deux : clé surface contrôlée (R19), mais pas les interdictions ni le délai (R08).
+  date_loi_pinel: 2014-09-01
   date_regime_pinel: 2014-11-05
   # Délai de remise de l'état récapitulatif annuel : 30 septembre de l'année N+1 (R145-36).
   # En copropriété, le délai est de 3 mois après la reddition des charges du syndic (non géré).
@@ -165,7 +168,7 @@ regles:
     gravite: haute
     statut: a_valider
     fondement: "Loi n° 2014-626 du 18 juin 2014, art. 21 II : L145-40-2 applicable aux contrats conclus ou renouvelés à compter du 1er septembre 2014. Décret n° 2014-1317 du 3 nov. 2014 (JO 5 nov. 2014), art. 8 al. 2 : R145-35 à R145-37 applicables aux contrats conclus ou renouvelés à compter du 5 novembre 2014 (Cass. 3e civ., 17 juin 2021, n° 20-12.844, publié)."
-    explication: "Le bail a été conclu (et n'a pas été renouvelé) avant le régime Pinel. Les interdictions de l'art. R145-35 ne s'appliquent pas d'office : seule compte la rédaction du bail, interprétée strictement. Conséquences : les anomalies fondées sur R145-35 sont rétrogradées en « ambiguës » ; le délai du 30 septembre (R08) et la répartition à la surface (R19) ne sont pas contrôlés."
+    explication: "Le bail a été conclu (et n'a pas été renouvelé) avant le régime Pinel. Les interdictions de l'art. R145-35 ne s'appliquent pas d'office : seule compte la rédaction du bail, interprétée strictement. Conséquences : les anomalies fondées sur R145-35 sont rétrogradées en « ambiguës » ; le délai du 30 septembre (R08) n'est pas contrôlé, les justificatifs non adressés (R22) sont rétrogradés en « ambigus » ; la répartition à la surface (R19) n'est contrôlée que pour un bail conclu ou renouvelé à compter du 1er septembre 2014."
 
   R19:
     titre: Clé de répartition non fondée sur la surface exploitée
@@ -190,6 +193,14 @@ regles:
     statut: a_valider
     fondement: "Art. 14-2-1 loi n° 65-557 du 10 juillet 1965 (version en vigueur depuis le 1er janv. 2023 ; auparavant art. 14-2) : fonds obligatoire dans les immeubles à destination totale ou partielle d'habitation ; les sommes versées sont attachées aux lots et entrent définitivement dans le patrimoine du syndicat (III). Art. R145-35, 1° C. com. si le fonds finance de grosses réparations."
     explication: "Le fonds de travaux est une épargne attachée au lot, qui reste acquise au copropriétaire et finance souvent de gros travaux : sa refacturation au locataire est contestable."
+
+  R22:
+    titre: Justificatifs demandés et non adressés
+    type: non_justifie
+    gravite: haute
+    statut: a_valider
+    fondement: "Art. R145-36, dernière phrase C. com. : « le bailleur communique au locataire, à sa demande, tout document justifiant le montant des charges, impôts, taxes et redevances imputés à celui-ci ». Il doit les adresser et ne peut se contenter de les tenir à disposition ; à défaut de justifier l'existence et le montant des charges, il restitue les provisions (Cass. 3e civ., 29 janv. 2026, n° 24-14.982, publié ; art. 1353 C. civ.)."
+    explication: "Le locataire a demandé les justificatifs de cette année et le bailleur ne les a pas adressés (ou les a seulement « tenus à disposition »). Tant qu'ils ne sont pas produits, chaque poste de l'année est contestable. Montant = quote-part facturée."
 
   R18:
     titre: Sommes prescrites

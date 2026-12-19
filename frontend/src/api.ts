@@ -12,6 +12,7 @@ export interface Decompte {
   annee: number; date_envoi: string | null; surface_repartition_m2: number | null;
   charges_syndic_lot: number | null; postes: Poste[]; provisions_versees: number | null;
   solde_annonce: number | null; sources: Source[];
+  justificatifs_demandes_le?: string | null; justificatifs_adresses?: boolean | null;
 }
 export interface Bail {
   date_signature: string; date_dernier_renouvellement: string | null; surface_lot_m2: number | null;

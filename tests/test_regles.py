@@ -178,3 +178,47 @@ def test_pinel_declare_l_emporte_sur_les_dates():
     d.bail.date_signature = date(2010, 1, 1)
     r = {a.regle_id: a for a in analyser(d)}
     assert "R17" not in r and r["R03"].type == TypeAnomalie.NON_DU
+
+
+@pytest.mark.parametrize("signature,r19,r08,r03", [
+    (date(2014, 8, 31), False, False, TypeAnomalie.AMBIGU),   # avant la loi
+    (date(2014, 10, 1), True, False, TypeAnomalie.AMBIGU),    # entre loi (1/09) et décret (5/11)
+    (date(2014, 11, 5), True, True, TypeAnomalie.NON_DU),     # après le décret
+])
+def test_deux_dates_pinel(signature, r19, r08, r03):
+    d = dossier({2023: [poste("nettoyage_parties_communes", cle=CleRepartition.CHIFFRE_AFFAIRES),
+                        poste("gros_travaux")]},
+                date_signature=signature, cle_repartition=CleRepartition.CHIFFRE_AFFAIRES,
+                perimetre_bailleur=PerimetreBailleur.PLUSIEURS_LOTS)
+    d.decomptes[0].date_envoi = date(2024, 12, 15)
+    r = {a.regle_id: a for a in analyser(d)}
+    assert ("R19" in r) is r19 and ("R08" in r) is r08 and r["R03"].type == r03
+    assert ("R17" in r) is (signature < date(2014, 11, 5))
+    if signature == date(2014, 10, 1):
+        assert "entre le 1er septembre et le 4 novembre 2014" in r["R17"].explication
+
+
+def test_justificatifs_non_adresses():
+    d = dossier({2023: [poste("nettoyage_parties_communes", qp=800), poste("taxe_fonciere", qp=400, just=None),
+                        poste("espaces_verts", qp=300)]})
+    dec = d.decomptes[0]
+    dec.justificatifs_demandes_le = date(2024, 5, 2)
+    assert "R22" not in ids(d)                       # réponse inconnue : rien
+    dec.justificatifs_adresses = True
+    assert "R22" not in ids(d)                       # adressés : rien
+    dec.justificatifs_adresses = False
+    r = analyser(d)
+    r22 = [a for a in r if a.regle_id == "R22"]
+    assert len(r22) == 3 and all(a.type == TypeAnomalie.NON_JUSTIFIE for a in r22)
+    assert "02/05/2024" in r22[0].explication
+    # Espaces verts (300) déjà non dû, taxe foncière (400) déjà R10 : pas de double comptage
+    t = totaux(r)
+    assert t["non_du"] == 300 and t["non_justifie"] == 1200
+
+
+def test_justificatifs_avant_decret_retrograde():
+    d = dossier(date_signature=date(2012, 1, 1))
+    d.decomptes[0].justificatifs_demandes_le = date(2024, 5, 2)
+    d.decomptes[0].justificatifs_adresses = False
+    r22 = [a for a in analyser(d) if a.regle_id == "R22"]
+    assert r22 and all(a.type == TypeAnomalie.AMBIGU for a in r22)

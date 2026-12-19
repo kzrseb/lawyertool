@@ -163,6 +163,18 @@ function CarteDecompte({ dec, onChange, onSuppr, ouvrir }: { dec: Decompte; onCh
         <Nombre label="Appelé par le syndic" valeur={dec.charges_syndic_lot} onChange={(n) => onChange((d) => { d.charges_syndic_lot = n; })} />
         <Nombre label="Provisions versées" valeur={dec.provisions_versees} onChange={(n) => onChange((d) => { d.provisions_versees = n; })} />
         <Nombre label="Solde annoncé" aide="> 0 : à payer" valeur={dec.solde_annonce} onChange={(n) => onChange((d) => { d.solde_annonce = n; })} />
+        <Champ label="Justificatifs demandés le" aide="Courrier du locataire, s'il existe">
+          <Saisie type="date" value={dec.justificatifs_demandes_le ?? ""} onChange={(e) => onChange((d) => { d.justificatifs_demandes_le = e.target.value || null; })} />
+        </Champ>
+        <Champ label="Réponse du bailleur" className="sm:col-span-2">
+          <Liste disabled={!dec.justificatifs_demandes_le}
+            value={dec.justificatifs_adresses == null ? "" : dec.justificatifs_adresses ? "oui" : "non"}
+            onChange={(e) => onChange((d) => { d.justificatifs_adresses = e.target.value === "" ? null : e.target.value === "oui"; })}>
+            <option value="">Je ne sais pas</option>
+            <option value="oui">Justificatifs adressés</option>
+            <option value="non">Non adressés, ou seulement « tenus à disposition »</option>
+          </Liste>
+        </Champ>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

@@ -21,8 +21,12 @@ from .models import (
 
 # Règles fondées sur l'art. R145-35 : rétrogradées en « ambigu » si le bail est antérieur à Pinel.
 REGLES_R145_35 = {"R03", "R05", "R06", "R07"}
-# Règles issues du régime Pinel qui n'ont pas d'équivalent avant : supprimées si bail antérieur.
-REGLES_PINEL_SEULEMENT = {"R08", "R19"}
+# Règles issues de L145-40-2 (loi Pinel, baux à compter du 1/09/2014) : supprimées avant.
+REGLES_LOI_PINEL = {"R19"}
+# Règles issues de R145-36 (décret, baux à compter du 5/11/2014) : supprimées avant.
+REGLES_DECRET_PINEL = {"R08"}
+# Règles fondées sur R145-36 mais aussi sur l'art. 1353 C. civ. : rétrogradées en « ambigu » avant le décret.
+REGLES_R145_36 = {"R22"}
 # Postes qui ne transitent pas par le syndic (impôts du lot, frais propres au bailleur).
 HORS_SYNDIC = {"taxe_fonciere", "teom", "taxe_bureaux", "honoraires_gestion_loyers", "impots_bailleur"}
 CATEGORIE_VERS_REGLE_INTERDITE = {
@@ -156,19 +160,37 @@ def r17_regime(ctx: Contexte) -> Iterator[Anomalie]:
         a = ctx.anomalie("R17")
         if ctx.dossier.situation.regime_pinel == RegimePinel.AVANT:
             a.explication = a.explication.replace("Le bail a été conclu", "Selon la déclaration, le bail a été conclu")
+        elif loi_pinel(ctx):
+            a.explication += (f" Le bail ({_date_reference(ctx):%d/%m/%Y}) se situe entre le 1er septembre et le"
+                              " 4 novembre 2014 : l'art. L145-40-2 (inventaire, répartition à la surface) s'applique,"
+                              " mais pas les art. R145-35 à R145-37.")
         yield a
 
 
+def _date_reference(ctx: Contexte) -> date:
+    b = ctx.dossier.bail
+    return max(d for d in (b.date_signature, b.date_dernier_renouvellement) if d)
+
+
+def _param_date(ctx: Contexte, nom: str) -> date:
+    v = ctx.params[nom]
+    return date.fromisoformat(v) if isinstance(v, str) else v
+
+
 def regime_pinel(ctx: Contexte) -> bool:
+    """Bail soumis au décret Pinel (R145-35 à R145-37), conclu ou renouvelé à compter du 5/11/2014."""
     declare = ctx.dossier.situation.regime_pinel
     if declare != RegimePinel.AUTO:
         return declare == RegimePinel.APRES
-    b = ctx.dossier.bail
-    seuil = ctx.params["date_regime_pinel"]
-    if isinstance(seuil, str):
-        seuil = date.fromisoformat(seuil)
-    reference = max(d for d in (b.date_signature, b.date_dernier_renouvellement) if d)
-    return reference >= seuil
+    return _date_reference(ctx) >= _param_date(ctx, "date_regime_pinel")
+
+
+def loi_pinel(ctx: Contexte) -> bool:
+    """Bail soumis à L145-40-2 (loi Pinel), conclu ou renouvelé à compter du 1/09/2014."""
+    declare = ctx.dossier.situation.regime_pinel
+    if declare != RegimePinel.AUTO:
+        return declare == RegimePinel.APRES
+    return _date_reference(ctx) >= _param_date(ctx, "date_loi_pinel")
 
 
 # ---------------------------------------------------------------- règles par poste
@@ -272,6 +294,18 @@ def r09_sans_regularisation(ctx: Contexte) -> Iterator[Anomalie]:
         yield ctx.anomalie("R09", annee=annee, montant=(prov or 0) * 4)
 
 
+def r22_justificatifs(ctx: Contexte) -> Iterator[Anomalie]:
+    for d in ctx.dossier.decomptes:
+        if d.justificatifs_demandes_le is None or d.justificatifs_adresses is not False:
+            continue
+        detail = f" Demande du {d.justificatifs_demandes_le:%d/%m/%Y}."
+        for p in d.postes:
+            if p.quote_part <= 0:
+                continue
+            yield ctx.anomalie("R22", montant=p.quote_part, **_poste_kw(d, p),
+                               explication=ctx.regles["R22"]["explication"] + detail)
+
+
 def r13_r14_evolution(ctx: Contexte) -> Iterator[Anomalie]:
     seuil = float(ctx.params["seuil_hausse"])
     par_annee: dict[int, dict[str, PosteCharge]] = defaultdict(dict)
@@ -335,6 +369,7 @@ REGLES: list[Callable[[Contexte], Iterator[Anomalie]]] = [
     r07_vacants,
     r08_retard,
     r09_sans_regularisation,
+    r22_justificatifs,
     r13_r14_evolution,
     r15_solde,
 ]
@@ -347,12 +382,18 @@ def analyser(dossier: Dossier) -> list[Anomalie]:
 
     anomalies = [a for regle in REGLES for a in regle(ctx) if a.regle_id in actives]
 
+    if not loi_pinel(ctx):
+        anomalies = [a for a in anomalies if a.regle_id not in REGLES_LOI_PINEL]
     if not regime_pinel(ctx):
-        anomalies = [a for a in anomalies if a.regle_id not in REGLES_PINEL_SEULEMENT]
+        anomalies = [a for a in anomalies if a.regle_id not in REGLES_DECRET_PINEL]
         for a in anomalies:
             if a.regle_id in REGLES_R145_35 and a.type == TypeAnomalie.NON_DU:
                 a.type = TypeAnomalie.AMBIGU
-                a.explication += " (Bail antérieur à Pinel : interdiction non applicable d'office.)"
+                a.explication += " (Bail antérieur au décret Pinel du 5/11/2014 : interdiction non applicable d'office.)"
+            elif a.regle_id in REGLES_R145_36 and a.type == TypeAnomalie.NON_JUSTIFIE:
+                a.type = TypeAnomalie.AMBIGU
+                a.explication += (" (Bail antérieur au décret Pinel du 5/11/2014 : l'obligation d'adresser les"
+                                  " justificatifs de R145-36 ne s'applique pas ; reste la charge de la preuve, art. 1353 C. civ.)")
 
     limite = dossier.date_analyse.year - int(ctx.params["prescription_annees"])
     prescrites = sorted({a.annee for a in anomalies if a.annee is not None and a.annee < limite})

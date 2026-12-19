@@ -112,6 +112,10 @@ class Decompte(BaseModel):
     charges_syndic_lot: float | None = None
     postes: list[PosteCharge] = Field(default_factory=list)
     provisions_versees: float | None = None
+    # Justificatifs (R145-36) : date de la demande du locataire, et réponse du bailleur.
+    justificatifs_demandes_le: date | None = None
+    justificatifs_adresses: bool | None = Field(
+        None, description="True : adressés ; False : non adressés ou seulement « tenus à disposition » ; None : inconnu")
     solde_annonce: float | None = Field(None, description="> 0 : le locataire doit payer ; < 0 : remboursement")
     sources: list[Source] = Field(default_factory=list)
 

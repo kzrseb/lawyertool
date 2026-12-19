@@ -103,21 +103,32 @@ Ce sont des éléments de réponse. La décision reste à JM.
    trouvée sur sa refacturation au locataire commercial : « ambigu » reste prudent.
 11. **Date Pinel** : voir 4. Proposition : 1/09/2014 pour R01, R02, R08 (inventaire, état récapitulatif)
     et R19 (surface exploitée) ; 5/11/2014 pour les interdictions R03 à R07 et le délai du 30 septembre
-    (R145-36). Aujourd'hui l'outil utilise une seule date (5/11/2014) : un bail signé entre le 1/09 et le
-    4/11/2014 est traité « avant Pinel » à tort pour R08 et R19 (M2).
+    (R145-36). **Codé (M2)** : l'outil distingue désormais les deux dates. Choix fait, à valider : R19 (clé
+    surface, L145-40-2 al. 3) dès le 1/09/2014 ; R08 (délai du 30 septembre, qui est dans R145-36)
+    et les interdictions R03 à R07 seulement à compter du 5/11/2014. R01 et R02 restent appliquées
+    quelle que soit la date (interprétation stricte du bail).
 
 Les questions 5, 8, 10 et 12 restent ouvertes : aucun texte ne les tranche.
 
-## Règles manquantes proposées (non codées)
+## Règles manquantes proposées (M2 et M5 codées, les autres non)
 
 | Id | Règle proposée | Type | Fondement |
 |---|---|---|---|
 | M1 | Copropriété : état récapitulatif au-delà de 3 mois après la reddition des charges du syndic (au lieu du 30/09) | non justifié | R145-36 |
-| M2 | Deux dates Pinel : 1/09/2014 (L145-40-2) et 5/11/2014 (R145-35 à 37) | paramètre | loi 2014-626 art. 21 II ; décret 2014-1317 art. 8 |
+| M2 ✔ codé | Deux dates Pinel : 1/09/2014 (L145-40-2) et 5/11/2014 (R145-35 à 37) | paramètre | loi 2014-626 art. 21 II ; décret 2014-1317 art. 8 |
 | M3 | Impôts (taxe foncière) répartis sur une base autre que le local occupé + parties communes nécessaires (ex. revenu cadastral de tout le centre) | ambigu | L145-40-2 al. 3 ; CA Reims 25/00565 |
 | M4 | Contradiction entre les conditions générales et l'inventaire annexé : retenir la lecture favorable au locataire | non dû | L145-40-2 ; art. 1190 C. civ. ; CA Grenoble 25/00545 |
-| M5 | Justificatifs demandés par le locataire et non adressés (seulement « tenus à disposition ») | non justifié | R145-36 ; Cass. 24-14.982 |
+| M5 ✔ codé (R22) | Justificatifs demandés par le locataire et non adressés (seulement « tenus à disposition ») | non justifié | R145-36 ; Cass. 24-14.982 |
 | M6 | Charge, impôt ou taxe **nouveau** en cours de bail sans information du locataire | ambigu | L145-40-2 al. 1, dernière phrase |
 | M7 | États triennaux des travaux (prévisionnel et réalisé) non communiqués | ambigu (signal) | L145-40-2 al. 2 ; R145-37 ; CA Paris 22/09638 |
 | M8 | Fonds de travaux refacturé alors que l'immeuble n'a aucune destination d'habitation (fonds non obligatoire) | ambigu | art. 14-2-1 loi 1965 |
 | M9 | Charges exorbitantes : signaler pour la négociation du loyer au renouvellement (minoration de la valeur locative) | info | Cass. 3e civ. 25-17.245 |
+
+### M5 codé : règle R22
+
+Deux champs saisis à la main par exercice (onglet « Données lues ») : date de la demande de
+justificatifs par le locataire, et réponse du bailleur (adressés / non adressés ou « tenus à
+disposition » / inconnu). Si non adressés, chaque poste de l'exercice sort en « non justifié »
+(montant = quote-part), sans double comptage avec R10 ou un « non dû ». Bail antérieur au
+5/11/2014 : rétrogradé en « ambigu » (R145-36 ne s'applique pas, reste l'art. 1353 C. civ.).
+À valider : faut-il un délai de réponse avant de signaler (le texte n'en fixe pas) ?
